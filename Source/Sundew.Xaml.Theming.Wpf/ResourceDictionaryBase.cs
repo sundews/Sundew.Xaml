@@ -29,7 +29,10 @@ public abstract class ResourceDictionaryBase<TResourceDictionary> : SystemResour
     /// </value>
     public new Uri? Source
     {
-        get => this.resourceDictionary?.Source;
+        get
+        {
+            return this.resourceDictionary?.Source;
+        }
 
         set
         {

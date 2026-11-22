@@ -19,10 +19,10 @@ public class SideBrushesConverter : TypeConverter
     /// <summary>
     /// Determines whether this instance can convert from the specified type descriptor context and source type.
     /// </summary>
-    /// <param name="typeDescriptorContext">The type descriptor context.</param>
+    /// <param name="context">The type descriptor context.</param>
     /// <param name="sourceType">The source type.</param>
     /// <returns><c>true</c>, if the source type can be converted, otherwise <c>false</c>.</returns>
-    public override bool CanConvertFrom(ITypeDescriptorContext? typeDescriptorContext, Type sourceType)
+    public override bool CanConvertFrom(ITypeDescriptorContext? context, Type sourceType)
     {
         return sourceType == typeof(string);
     }
@@ -30,15 +30,15 @@ public class SideBrushesConverter : TypeConverter
     /// <summary>
     /// Converts the given object to the type of this converter.
     /// </summary>
-    /// <param name="typeDescriptorContext">The type descriptor context.</param>
-    /// <param name="cultureInfo">The culture info.</param>
-    /// <param name="source">The source.</param>
+    /// <param name="context">The type descriptor context.</param>
+    /// <param name="culture">The culture info.</param>
+    /// <param name="value">The value.</param>
     /// <returns>The converted value.</returns>
-    public override object ConvertFrom(ITypeDescriptorContext? typeDescriptorContext, CultureInfo? cultureInfo, object? source)
+    public override object ConvertFrom(ITypeDescriptorContext? context, CultureInfo? culture, object? value)
     {
-        if (source is not string text)
+        if (value is not string text)
         {
-            throw this.GetConvertFromException(source);
+            throw this.GetConvertFromException(value);
         }
 
         return SideBrushes.Parse(text);

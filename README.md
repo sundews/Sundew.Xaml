@@ -28,8 +28,9 @@ serve `Windows.UI.Color` on WinUI and Uno and the float channels of `Microsoft.M
 
 ### WinUI and Uno notes:
 * One package, `Sundew.Xaml.Controls.WinUI`, serves both WinUI 3 and every Uno target, because Uno implements the
-  same `Microsoft.UI.Xaml` API. It cross targets `net9.0-windows10.0.19041.0`, which is WinUI 3 proper and also the
-  Windows head of an Uno app, and `net9.0`, which is every other Uno target.
+  same `Microsoft.UI.Xaml` API. It cross targets `net11.0-windows10.0.19041.0` and `net10.0-windows10.0.19041.0`,
+  which are WinUI 3 proper and also the Windows head of an Uno app, and `net11.0` and `net10.0`, which are every
+  other Uno target. Uno 7 publishes net10 and net11 assets only, which is as far down as the Uno targets reach.
 * Neither WinUI nor Uno lets a control paint itself the way WPF and Avalonia do, so the border is a `Panel` holding a
   drawing surface behind a plain `Border` that carries the content. The surface is the only part that differs:
   Win2D on Windows, Skia (`SKCanvasElement`) everywhere else. Both run the same `Border` over `IBorderDrawingSession`,
@@ -185,17 +186,23 @@ and the two browser ones, and it can start all of them in one go.
   those heads also running where no icon font can be taken for granted.
 * The Uno tester also opens the full window on its own with `--full-window`, which is how the window is looked at
   without the sheet around it.
-* The Uno tester is one Uno single project with four heads: `net10.0-desktop`, `net10.0-android`, `net10.0-ios` and
-  `net10.0-browserwasm`. The last three need the android, ios and wasm-tools workloads, which a plain build agent
+* The Uno tester is one Uno single project with four heads: `net11.0-desktop`, `net11.0-android`, `net11.0-ios` and
+  `net11.0-browserwasm`. The last three need the android, ios and wasm-tools workloads, which a plain build agent
   does not have, so the main CI job passes `-p:SundewUnoAllHeads=false` and builds the desktop head alone. Build
-  one head with `dotnet build Source/Sundew.Xaml.Uno.Development.Tester -f net10.0-android`.
+  one head with `dotnet build Source/Sundew.Xaml.Uno.Development.Tester -f net11.0-android`.
 * Running the Android head needs one Android SDK that has both the platform the build compiles against and a system
   image for the emulator to boot. Where Visual Studio and Android Studio have each installed their own, neither has
   both, and the AVD only resolves its image under the SDK it was created in. Point `ANDROID_HOME` and
   `ANDROID_SDK_ROOT` at that one and add the missing platform to it:
-  `sdkmanager --sdk_root=<that sdk> "platforms;android-36" "build-tools;36.0.0"`.
-* The Avalonia tester has four heads in one project: `net10.0`, `net10.0-android`, `net10.0-ios` and
-  `net10.0-browser`. The last three need the android, ios and wasm-tools workloads, so the main CI job passes
+  `sdkmanager --sdk_root=<that sdk> "platforms;android-37.0" "build-tools;37.0.0"`. Every Android head is on net11
+  and so compiles against API 37, which is also why they ask for a minimum of API 24: net11.0-android deploys no
+  lower.
+* The Avalonia tester has four heads in one project: `net11.0`, `net11.0-android`, `net11.0-ios` and
+  `net10.0-browser`. The browser head is the one thing in the repository left on net10: Avalonia draws through
+  SkiaSharp 3, whose WebAssembly native assets are built for Emscripten 3.1.56 and nothing newer, while .NET 11
+  links with Emscripten 6.0.2, and the link then fails on `saveSetjmp` and `testSetjmp`. SkiaSharp 4 does ship a
+  6.0.2 build, so that head moves up when Avalonia moves to it.
+  The last three need the android, ios and wasm-tools workloads, so the main CI job passes
   `-p:SundewAvaloniaAllHeads=false` there too. The control library itself needed no change for any of them: it
   uses only core Avalonia drawing, so the Skia renderer Avalonia uses off the desktop draws it the same way.
 * The browser head needs three things beyond its target framework. Without `RuntimeIdentifier` set to
@@ -209,8 +216,8 @@ and the two browser ones, and it can start all of them in one go.
 * Each head brings its own entry point under `Platforms`, and `Program.cs` at the project root belongs to the
   desktop head alone, which is why every other head removes it. `App` itself is shared: the desktop head gets a
   window, and Android, iOS and the browser get the very same `MainView` as a single view.
-* The MAUI tester is one MAUI single project with four heads: `net10.0-android`, `net10.0-ios`,
-  `net10.0-maccatalyst` and `net10.0-windows10.0.19041.0`. CI passes `-p:SundewMauiAllHeads=false` to build the
+* The MAUI tester is one MAUI single project with four heads: `net11.0-android`, `net11.0-ios`,
+  `net11.0-maccatalyst` and `net11.0-windows10.0.19041.0`. CI passes `-p:SundewMauiAllHeads=false` to build the
   Windows head alone. The control library has no such switch, because a package has to carry every framework it
   supports, which is why the main CI job installs the MAUI workloads before it can build the solution at all.
 * A second CI job, `heads`, installs the android, wasm-tools and maui workloads and builds the Uno Android and

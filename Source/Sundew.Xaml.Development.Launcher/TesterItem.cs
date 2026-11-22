@@ -154,7 +154,11 @@ public sealed class TesterItem : INotifyPropertyChanged
     /// </summary>
     public bool IsRunning
     {
-        get => this.isRunning;
+        get
+        {
+            return this.isRunning;
+        }
+
         set
         {
             this.Set(ref this.isRunning, value);

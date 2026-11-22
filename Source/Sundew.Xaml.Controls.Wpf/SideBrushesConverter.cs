@@ -22,10 +22,10 @@ public class SideBrushesConverter : TypeConverter
     /// <summary>
     /// Determines whether this instance can convert from the specified type descriptor context and source type.
     /// </summary>
-    /// <param name="typeDescriptorContext">The type descriptor context.</param>
+    /// <param name="context">The type descriptor context.</param>
     /// <param name="sourceType">The source type.</param>
     /// <returns><c>true</c>, if the source type can be converted, otherwise <c>false</c>.</returns>
-    public override bool CanConvertFrom(ITypeDescriptorContext? typeDescriptorContext, Type sourceType)
+    public override bool CanConvertFrom(ITypeDescriptorContext? context, Type sourceType)
     {
         var typeCode = Type.GetTypeCode(sourceType);
         return typeCode switch
@@ -38,10 +38,10 @@ public class SideBrushesConverter : TypeConverter
     /// <summary>
     /// Determines whether this converter can convert an object to the specified destination type, using the provided context.
     /// </summary>
-    /// <param name="typeDescriptorContext">The type descriptor context.</param>
+    /// <param name="context">The type descriptor context.</param>
     /// <param name="destinationType">The destination type.</param>
     /// <returns><c>true</c>, if the destination type is string; otherwise, <c>false</c>.</returns>
-    public override bool CanConvertTo(ITypeDescriptorContext? typeDescriptorContext, Type? destinationType)
+    public override bool CanConvertTo(ITypeDescriptorContext? context, Type? destinationType)
     {
         return destinationType == typeof(string);
     }
@@ -49,37 +49,37 @@ public class SideBrushesConverter : TypeConverter
     /// <summary>
     /// Converts the given object to the type of this converter, using the specified context and culture information.
     /// </summary>
-    /// <param name="typeDescriptorContext">The type descriptor context.</param>
-    /// <param name="cultureInfo">The culture info.</param>
-    /// <param name="source">The source.</param>
+    /// <param name="context">The type descriptor context.</param>
+    /// <param name="culture">The culture info.</param>
+    /// <param name="value">The value.</param>
     /// <returns>The converted value.</returns>
     /// <exception cref="FormatException">Thrown if the source cannot be converted.</exception>
-    public override object ConvertFrom(ITypeDescriptorContext? typeDescriptorContext, CultureInfo? cultureInfo, object? source)
+    public override object ConvertFrom(ITypeDescriptorContext? context, CultureInfo? culture, object? value)
     {
-        if (source == null)
+        if (value == null)
         {
-            throw this.GetConvertFromException(source);
+            throw this.GetConvertFromException(value);
         }
 
-        if (source is string text)
+        if (value is string text)
         {
-            var listSeparator = GetListSeparator(cultureInfo);
+            var listSeparator = GetListSeparator(culture);
 
             var values = text.Split(listSeparator);
 
             switch (values.Length)
             {
                 case 1:
-                    var first = (Brush)this.brushConverter.ConvertFrom(typeDescriptorContext, cultureInfo, values[0]);
+                    var first = (Brush)this.brushConverter.ConvertFrom(context, culture, values[0]);
                     return new SideBrushes(first);
                 case 2:
-                    return new SideBrushes((Brush)this.brushConverter.ConvertFrom(typeDescriptorContext, cultureInfo, values[0]), (Brush)this.brushConverter.ConvertFrom(typeDescriptorContext, cultureInfo, values[1]));
+                    return new SideBrushes((Brush)this.brushConverter.ConvertFrom(context, culture, values[0]), (Brush)this.brushConverter.ConvertFrom(context, culture, values[1]));
                 case 4:
                     return new SideBrushes(
-                        (Brush)this.brushConverter.ConvertFrom(typeDescriptorContext, cultureInfo, values[0]),
-                        (Brush)this.brushConverter.ConvertFrom(typeDescriptorContext, cultureInfo, values[1]),
-                        (Brush)this.brushConverter.ConvertFrom(typeDescriptorContext, cultureInfo, values[2]),
-                        (Brush)this.brushConverter.ConvertFrom(typeDescriptorContext, cultureInfo, values[3]));
+                        (Brush)this.brushConverter.ConvertFrom(context, culture, values[0]),
+                        (Brush)this.brushConverter.ConvertFrom(context, culture, values[1]),
+                        (Brush)this.brushConverter.ConvertFrom(context, culture, values[2]),
+                        (Brush)this.brushConverter.ConvertFrom(context, culture, values[3]));
             }
         }
 
@@ -89,13 +89,13 @@ public class SideBrushesConverter : TypeConverter
     /// <summary>
     /// Converts a SideBrushes object to the specified destination type, using the provided context and culture information.
     /// </summary>
-    /// <param name="typeDescriptorContext">The type descriptor context.</param>
-    /// <param name="cultureInfo">The culture info.</param>
+    /// <param name="context">The type descriptor context.</param>
+    /// <param name="culture">The culture info.</param>
     /// <param name="value">The value.</param>
     /// <param name="destinationType">The destination type.</param>
     /// <returns>The converted value.</returns>
     /// <exception cref="ArgumentException">Thrown if value is not a SideBrushes instance, or if the conversion to the specified destinationType is not supported.</exception>
-    public override object ConvertTo(ITypeDescriptorContext? typeDescriptorContext, CultureInfo? cultureInfo, object? value, Type destinationType)
+    public override object ConvertTo(ITypeDescriptorContext? context, CultureInfo? culture, object? value, Type destinationType)
     {
         if (!(value is SideBrushes sideBrushes))
         {
@@ -104,15 +104,15 @@ public class SideBrushesConverter : TypeConverter
 
         if (destinationType == typeof(string))
         {
-            var listSeparator = GetListSeparator(cultureInfo);
+            var listSeparator = GetListSeparator(culture);
             var stringBuilder = new StringBuilder(128);
-            stringBuilder.Append(this.brushConverter.ConvertTo(typeDescriptorContext, cultureInfo, sideBrushes.Left, destinationType));
+            stringBuilder.Append(this.brushConverter.ConvertTo(context, culture, sideBrushes.Left, destinationType));
             stringBuilder.Append(listSeparator);
-            stringBuilder.Append(this.brushConverter.ConvertTo(typeDescriptorContext, cultureInfo, sideBrushes.Top, destinationType));
+            stringBuilder.Append(this.brushConverter.ConvertTo(context, culture, sideBrushes.Top, destinationType));
             stringBuilder.Append(listSeparator);
-            stringBuilder.Append(this.brushConverter.ConvertTo(typeDescriptorContext, cultureInfo, sideBrushes.Right, destinationType));
+            stringBuilder.Append(this.brushConverter.ConvertTo(context, culture, sideBrushes.Right, destinationType));
             stringBuilder.Append(listSeparator);
-            stringBuilder.Append(this.brushConverter.ConvertTo(typeDescriptorContext, cultureInfo, sideBrushes.Bottom, destinationType));
+            stringBuilder.Append(this.brushConverter.ConvertTo(context, culture, sideBrushes.Bottom, destinationType));
             return stringBuilder.ToString();
         }
 

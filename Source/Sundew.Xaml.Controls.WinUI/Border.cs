@@ -184,7 +184,11 @@ public partial class Border : Panel
     /// </summary>
     public SideBrushes? SideBrushes
     {
-        get => new SideBrushes(this.LeftBrush, this.TopBrush, this.RightBrush, this.BottomBrush);
+        get
+        {
+            return new SideBrushes(this.LeftBrush, this.TopBrush, this.RightBrush, this.BottomBrush);
+        }
+
         set
         {
             this.LeftBrush = value?.Left;
@@ -199,7 +203,11 @@ public partial class Border : Panel
     /// </summary>
     public CornerStops CornerStops
     {
-        get => new CornerStops(this.TopLeftStops, this.TopRightStops, this.BottomRightStops, this.BottomLeftStops);
+        get
+        {
+            return new CornerStops(this.TopLeftStops, this.TopRightStops, this.BottomRightStops, this.BottomLeftStops);
+        }
+
         set
         {
             this.TopLeftStops = value.TopLeft;

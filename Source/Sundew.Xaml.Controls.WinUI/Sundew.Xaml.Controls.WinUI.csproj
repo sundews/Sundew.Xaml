@@ -1,7 +1,12 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFrameworks>net10.0-windows10.0.19041.0;net10.0;net9.0-windows10.0.19041.0;net9.0</TargetFrameworks>
+    <!--
+      Uno 7 ships net10.0 and net11.0 assets only, so the Uno targets go no lower than net10.0. The Windows
+      targets are WinUI 3 proper and could reach further back, but a package whose Windows and Uno targets
+      disagree about which frameworks it supports is harder to explain than one that names the same two.
+    -->
+    <TargetFrameworks>net11.0-windows10.0.19041.0;net11.0;net10.0-windows10.0.19041.0;net10.0</TargetFrameworks>
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>Sundew.Xaml.Controls</RootNamespace>
     <Description>Various WinUI and Uno Platform controls:

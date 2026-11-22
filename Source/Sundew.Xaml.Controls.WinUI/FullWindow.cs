@@ -1,4 +1,4 @@
-// --------------------------------------------------------------------------------------------------------------------
+﻿// --------------------------------------------------------------------------------------------------------------------
 // <copyright file="FullWindow.cs" company="Sundews">
 // Copyright (c) Sundews. All rights reserved.
 // Licensed under the MIT license. See LICENSE file in the project root for full license information.
@@ -52,13 +52,11 @@ using Windows.Graphics;
 /// is not, unless <see cref="IsBackdropAlwaysDrawn"/> says otherwise.
 /// </para>
 /// <para>
-/// Uno's Windows head draws a backdrop as well, but only once the application has told it not to draw through
-/// OpenGL: <c>FeatureConfiguration.Rendering.UseVulkanOnWin32 = true</c>, or
-/// <c>UseOpenGLOnWin32 = false</c> for the software one, said before the host is built. A backdrop makes the
-/// window's surface see through, and its OpenGL path never clears such a surface, so everything drawn over the
-/// window stays on it: a closed combo box leaves the list it dropped behind, and the content grows heavier the
-/// longer it is drawn. Which renderer is in use is the application's to say and cannot be read back, so this is
-/// left for it to get right rather than guessed at here.
+/// Uno's Windows head draws a backdrop as well, and from Uno 7 the application has nothing to say for it to work:
+/// that head draws through Vulkan of its own accord. Under Uno 6 it drew through OpenGL unless told otherwise, and
+/// a backdrop makes the window's surface see through, which that path never cleared, so everything drawn over the
+/// window stayed on it: a closed combo box left the list it dropped behind, and the content grew heavier the longer
+/// it was drawn.
 /// </para>
 /// <para>
 /// A backdrop costs something else on Uno that nothing here can mend: that head draws no solid colour named as a
@@ -128,7 +126,10 @@ public class FullWindow : Window
     /// </summary>
     public bool HasBorder
     {
-        get => this.hasBorder;
+        get
+        {
+            return this.hasBorder;
+        }
 
         set
         {
@@ -148,7 +149,10 @@ public class FullWindow : Window
     /// </summary>
     public WindowBackdrop Backdrop
     {
-        get => this.backdrop;
+        get
+        {
+            return this.backdrop;
+        }
 
         set
         {
@@ -174,7 +178,10 @@ public class FullWindow : Window
     /// </remarks>
     public bool IsBackdropAlwaysDrawn
     {
-        get => this.isBackdropAlwaysDrawn;
+        get
+        {
+            return this.isBackdropAlwaysDrawn;
+        }
 
         set
         {

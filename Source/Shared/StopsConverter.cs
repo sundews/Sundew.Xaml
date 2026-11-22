@@ -19,10 +19,10 @@ public class StopsConverter : TypeConverter
     /// <summary>
     /// Determines whether this instance can convert from the specified source type.
     /// </summary>
-    /// <param name="typeDescriptorContext">The type descriptor context.</param>
+    /// <param name="context">The type descriptor context.</param>
     /// <param name="sourceType">The source type.</param>
     /// <returns><c>true</c>, if the source type can be converted, otherwise <c>false</c>.</returns>
-    public override bool CanConvertFrom(ITypeDescriptorContext? typeDescriptorContext, Type sourceType)
+    public override bool CanConvertFrom(ITypeDescriptorContext? context, Type sourceType)
     {
         var typeCode = Type.GetTypeCode(sourceType);
         return typeCode switch
@@ -38,10 +38,10 @@ public class StopsConverter : TypeConverter
     /// Determines whether this converter can convert an object to the specified destination type, using the provided
     /// context.
     /// </summary>
-    /// <param name="typeDescriptorContext">The type descriptor context.</param>
+    /// <param name="context">The type descriptor context.</param>
     /// <param name="destinationType">The destination type.</param>
     /// <returns><c>true</c>, if the destination type can be converted, otherwise <c>false</c>.</returns>
-    public override bool CanConvertTo(ITypeDescriptorContext? typeDescriptorContext, Type? destinationType)
+    public override bool CanConvertTo(ITypeDescriptorContext? context, Type? destinationType)
     {
         return destinationType == typeof(string);
     }
@@ -49,36 +49,36 @@ public class StopsConverter : TypeConverter
     /// <summary>
     /// Converts the given object to the type of this converter, using the specified context and culture.
     /// </summary>
-    /// <param name="typeDescriptorContext">The type descriptor context.</param>
-    /// <param name="cultureInfo">The culture info.</param>
-    /// <param name="source">The source.</param>
+    /// <param name="context">The type descriptor context.</param>
+    /// <param name="culture">The culture info.</param>
+    /// <param name="value">The value.</param>
     /// <returns>The converted value.</returns>
-    public override object ConvertFrom(ITypeDescriptorContext? typeDescriptorContext, CultureInfo? cultureInfo, object? source)
+    public override object ConvertFrom(ITypeDescriptorContext? context, CultureInfo? culture, object? value)
     {
-        if (source == null)
+        if (value == null)
         {
-            throw this.GetConvertFromException(source);
+            throw this.GetConvertFromException(value);
         }
 
-        if (source is string text)
+        if (value is string text)
         {
-            return FromString(text, cultureInfo);
+            return FromString(text, culture);
         }
 
-        var firstAndSecond = Convert.ToDouble(source, cultureInfo);
+        var firstAndSecond = Convert.ToDouble(value, culture);
         return new Stops(firstAndSecond, firstAndSecond);
     }
 
     /// <summary>
     /// Converts a Stops object to the specified destination type, typically a string representation.
     /// </summary>
-    /// <param name="typeDescriptorContext">The type descriptor context.</param>
-    /// <param name="cultureInfo">The culture info.</param>
+    /// <param name="context">The type descriptor context.</param>
+    /// <param name="culture">The culture info.</param>
     /// <param name="value">The value.</param>
     /// <param name="destinationType">The destination type.</param>
     /// <returns>An object representing the converted value. Returns a string if destinationType is typeof(string).</returns>
     /// <exception cref="ArgumentException">Thrown if value is not of type Stops, or if the conversion to the specified destinationType is not supported.</exception>
-    public override object ConvertTo(ITypeDescriptorContext? typeDescriptorContext, CultureInfo? cultureInfo, object? value, Type destinationType)
+    public override object ConvertTo(ITypeDescriptorContext? context, CultureInfo? culture, object? value, Type destinationType)
     {
         if (!(value is Stops))
         {
@@ -88,7 +88,7 @@ public class StopsConverter : TypeConverter
         var cornerStops = (Stops)value;
         if (destinationType == typeof(string))
         {
-            return ToString(cornerStops, cultureInfo);
+            return ToString(cornerStops, culture);
         }
 
         throw new ArgumentException("Could not convert type", nameof(value));

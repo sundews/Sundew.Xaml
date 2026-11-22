@@ -46,7 +46,7 @@ public static class WindowTiler
     private const int GwlExStyle = -20;
     private const int WsExToolWindow = 0x00000080;
     private const uint GwOwner = 4;
-    private static readonly IntPtr Top = IntPtr.Zero;
+    private static readonly nint Top = 0;
 
     /// <summary>
     /// The processes whose windows are tiled, in the order they are laid out. The testers are named after their own
@@ -70,7 +70,7 @@ public static class WindowTiler
     /// <param name="extraProcessIds">Processes to include besides those known by name, such as the browser
     /// windows the launcher opened.</param>
     /// <returns>How many windows were moved.</returns>
-    public static async Task<int> TileAsync(IntPtr excludedWindow, IEnumerable<int>? extraProcessIds = null)
+    public static async Task<int> TileAsync(nint excludedWindow, IEnumerable<int>? extraProcessIds = null)
     {
         var windows = FindWindows(excludedWindow, extraProcessIds);
         if (windows.Count == 0)
@@ -167,7 +167,7 @@ public static class WindowTiler
         return best;
     }
 
-    private static List<TiledWindow> FindWindows(IntPtr excludedWindow, IEnumerable<int>? extraProcessIds)
+    private static List<TiledWindow> FindWindows(nint excludedWindow, IEnumerable<int>? extraProcessIds)
     {
         var order = new Dictionary<int, int>();
         for (var index = 0; index < ProcessNames.Length; index++)
@@ -184,7 +184,7 @@ public static class WindowTiler
             order.TryAdd(processId, ProcessNames.Length);
         }
 
-        var candidates = new List<(IntPtr Handle, int ProcessId, string Title)>();
+        var candidates = new List<(nint Handle, int ProcessId, string Title)>();
         var sidePanels = new List<(int ProcessId, int Width)>();
         EnumWindows(
             (window, _) =>
@@ -203,7 +203,7 @@ public static class WindowTiler
                 // Only the windows that would show up in Alt-Tab are tiled: one that has an owner, or that is marked
                 // a tool window, belongs to another window and follows it about. The emulator's toolbar is exactly
                 // that, and tiling it as though it were a tester is what left cells empty and testers overlapping.
-                if (GetWindow(window, GwOwner) != IntPtr.Zero || (GetWindowLong(window, GwlExStyle) & WsExToolWindow) != 0)
+                if (GetWindow(window, GwOwner) != 0 || (GetWindowLong(window, GwlExStyle) & WsExToolWindow) != 0)
                 {
                     RememberSidePanel(sidePanels, window, processId);
                     return true;
@@ -224,7 +224,7 @@ public static class WindowTiler
 
                 return true;
             },
-            IntPtr.Zero);
+            0);
 
         // Laid out in a fixed order rather than the z-order EnumWindows hands back, so that the same tester lands in
         // the same cell every time and two runs can be compared.
@@ -235,7 +235,7 @@ public static class WindowTiler
             .ToList();
     }
 
-    private static void RememberSidePanel(List<(int ProcessId, int Width)> sidePanels, IntPtr window, int processId)
+    private static void RememberSidePanel(List<(int ProcessId, int Width)> sidePanels, nint window, int processId)
     {
         if (!GetWindowRect(window, out var panel))
         {
@@ -264,47 +264,47 @@ public static class WindowTiler
         return width;
     }
 
-    private static long GetWindowLong(IntPtr window, int index) => GetWindowLongPtr(window, index).ToInt64();
+    private static long GetWindowLong(nint window, int index) => GetWindowLongPtr(window, index).ToInt64();
 
     [DllImport("user32.dll")]
-    private static extern bool EnumWindows(EnumWindowsProc callback, IntPtr parameter);
+    private static extern bool EnumWindows(EnumWindowsProc callback, nint parameter);
 
     [DllImport("user32.dll")]
-    private static extern bool IsWindowVisible(IntPtr window);
+    private static extern bool IsWindowVisible(nint window);
 
     [DllImport("user32.dll")]
-    private static extern uint GetWindowThreadProcessId(IntPtr window, out int processId);
+    private static extern uint GetWindowThreadProcessId(nint window, out int processId);
 
     [DllImport("user32.dll")]
-    private static extern int GetWindowTextLength(IntPtr window);
+    private static extern int GetWindowTextLength(nint window);
 
     [DllImport("user32.dll", CharSet = CharSet.Unicode)]
-    private static extern int GetWindowText(IntPtr window, StringBuilder text, int count);
+    private static extern int GetWindowText(nint window, StringBuilder text, int count);
 
     [DllImport("user32.dll")]
-    private static extern IntPtr GetWindow(IntPtr window, uint command);
+    private static extern nint GetWindow(nint window, uint command);
 
     [DllImport("user32.dll", EntryPoint = "GetWindowLongPtrW")]
-    private static extern IntPtr GetWindowLongPtr(IntPtr window, int index);
+    private static extern nint GetWindowLongPtr(nint window, int index);
 
     [DllImport("user32.dll")]
-    private static extern bool GetWindowRect(IntPtr window, out Rectangle bounds);
+    private static extern bool GetWindowRect(nint window, out Rectangle bounds);
 
     [DllImport("user32.dll")]
-    private static extern bool ShowWindow(IntPtr window, uint command);
+    private static extern bool ShowWindow(nint window, uint command);
 
     [DllImport("user32.dll")]
-    private static extern bool SetWindowPos(IntPtr window, IntPtr insertAfter, int x, int y, int width, int height, uint flags);
+    private static extern bool SetWindowPos(nint window, nint insertAfter, int x, int y, int width, int height, uint flags);
 
     [DllImport("user32.dll")]
     private static extern bool SystemParametersInfo(uint action, uint parameter, out Rectangle workArea, uint winIni);
 
-    private delegate bool EnumWindowsProc(IntPtr window, IntPtr parameter);
+    private delegate bool EnumWindowsProc(nint window, nint parameter);
 
     /// <summary>
     /// A window to tile, together with the width of any panel of its own that rides outside its frame.
     /// </summary>
-    private readonly record struct TiledWindow(IntPtr Handle, int SidePanelWidth);
+    private readonly record struct TiledWindow(nint Handle, int SidePanelWidth);
 
     [StructLayout(LayoutKind.Sequential)]
     private struct Rectangle

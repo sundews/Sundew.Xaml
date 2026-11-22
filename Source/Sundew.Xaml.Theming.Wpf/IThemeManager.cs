@@ -77,5 +77,6 @@ public interface IThemeManager : INotifyPropertyChanged
     /// Applies the specified theme mode.
     /// </summary>
     /// <param name="themeMode">The theme mode.</param>
+    /// <returns>A value indicating whether the new theme mode was applied.</returns>
     bool ChangeThemeMode(ThemeMode themeMode);
 }

@@ -104,7 +104,11 @@ public class Border : System.Windows.Controls.Border
     /// </summary>
     public SideBrushes? SideBrushes
     {
-        get => new SideBrushes(this.LeftBrush, this.TopBrush, this.RightBrush, this.BottomBrush);
+        get
+        {
+            return new SideBrushes(this.LeftBrush, this.TopBrush, this.RightBrush, this.BottomBrush);
+        }
+
         set
         {
             if (value == null)
@@ -128,7 +132,11 @@ public class Border : System.Windows.Controls.Border
     /// </summary>
     public CornerStops CornerStops
     {
-        get => new(this.TopLeftStops, this.TopRightStops, this.BottomRightStops, this.BottomLeftStops);
+        get
+        {
+            return new(this.TopLeftStops, this.TopRightStops, this.BottomRightStops, this.BottomLeftStops);
+        }
+
         set
         {
             this.TopLeftStops = value.TopLeft;
@@ -226,8 +234,8 @@ public class Border : System.Windows.Controls.Border
     /// <summary>
     /// Renders the border.
     /// </summary>
-    /// <param name="drawingContext">The drawing context.</param>
-    protected override void OnRender(DrawingContext drawingContext)
+    /// <param name="dc">The drawing context.</param>
+    protected override void OnRender(DrawingContext dc)
     {
         var metrics = this.GetMetrics();
         var layout = BorderLayoutCalculator.CalculateBorder(metrics);
@@ -258,7 +266,7 @@ public class Border : System.Windows.Controls.Border
         AddCorner(drawingGroup, layout.Corners.BottomRight, cornerBlends.BottomRight, this.BottomRightStops, metrics.Scale);
         AddCorner(drawingGroup, layout.Corners.BottomLeft, cornerBlends.BottomLeft, this.BottomLeftStops, metrics.Scale);
 
-        drawingContext.DrawDrawing(drawingGroup);
+        dc.DrawDrawing(drawingGroup);
         this.UpdateContentClip();
     }
 

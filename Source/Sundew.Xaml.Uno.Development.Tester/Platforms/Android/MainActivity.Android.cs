@@ -1,4 +1,4 @@
-namespace Sundew.Xaml.Uno.Development.Tester.Droid;
+﻿namespace Sundew.Xaml.Uno.Development.Tester.Droid;
 
 using Android.App;
 using Android.Content.PM;
@@ -12,7 +12,7 @@ using Android.Widget;
     WindowSoftInputMode = SoftInput.AdjustNothing | SoftInput.StateHidden,
     Exported = true
 )]
-public class MainActivity : Microsoft.UI.Xaml.ApplicationActivity
+public class MainActivity : global::Uno.UI.Runtime.Android.ApplicationActivity
 {
     protected override void OnCreate(Bundle? savedInstanceState)
     {

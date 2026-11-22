@@ -25,7 +25,7 @@ public class OverlayWindow : Window
     private const int WS_EX_LAYERED = 0x80000;
 #pragma warning restore SA1310
 
-    private IntPtr hookId = IntPtr.Zero;
+    private nint hookId;
     private SubtitleOverlay.LowLevelMouseProc? mouseProcedure;
 
     [DllImport("user32.dll")]
@@ -34,7 +34,7 @@ public class OverlayWindow : Window
     [DllImport("user32.dll")]
     private static extern int SetWindowLong(nint hwnd, int index, int newStyle);
 
-    private IntPtr currentMonitor = IntPtr.Zero;
+    private nint currentMonitor;
     private readonly Window? ownerWindow;
 
     private static readonly DependencyPropertyKey MonitorWidthPropertyKey = DependencyProperty.RegisterReadOnly(
@@ -149,7 +149,7 @@ public class OverlayWindow : Window
         if (this.RevealBrush == null)
         {
             UnhookWindowsHookEx(this.hookId);
-            this.hookId = IntPtr.Zero;
+            this.hookId = 0;
             return;
         }
 
@@ -162,7 +162,7 @@ public class OverlayWindow : Window
         targetFrameworkElement.SizeChanged -= this.OnTargetSizeChanged;
         targetFrameworkElement.SizeChanged += this.OnTargetSizeChanged;
 
-        if (this.hookId == IntPtr.Zero)
+        if (this.hookId == 0)
         {
             this.mouseProcedure = this.OnMouseMoveProcedure;
             this.hookId = this.SetHook(this.mouseProcedure);
@@ -181,7 +181,7 @@ public class OverlayWindow : Window
         this.UpdateRevealMask(targetFrameworkElement, position);
     }
 
-    private void UpdateMonitorBounds(IntPtr windowHandle)
+    private void UpdateMonitorBounds(nint windowHandle)
     {
         var source = PresentationSource.FromVisual(this);
         if (source?.CompositionTarget != null)
@@ -190,7 +190,7 @@ public class OverlayWindow : Window
             var scaleY = source.CompositionTarget.TransformFromDevice.M22;
 
             var monitor = MonitorInfo.MonitorFromWindow(windowHandle, MonitorInfo.MONITOR_DEFAULTTONEAREST);
-            if (monitor != IntPtr.Zero)
+            if (monitor != 0)
             {
                 var monitorInfo = new MONITORINFO();
                 MonitorInfo.GetMonitorInfo(monitor, monitorInfo);
@@ -207,7 +207,7 @@ public class OverlayWindow : Window
         var helper = new WindowInteropHelper(this);
         var monitor = MonitorFromWindow(helper.Handle, MONITOR_DEFAULTTONEAREST);
 
-        if (this.currentMonitor != IntPtr.Zero && this.currentMonitor != monitor)
+        if (this.currentMonitor != 0 && this.currentMonitor != monitor)
         {
             this.UpdateMonitorBounds(helper.Handle);
         }
@@ -230,7 +230,7 @@ public class OverlayWindow : Window
         this.Close();
     }
 
-    private IntPtr SetHook(LowLevelMouseProc lowLevelMouseProc)
+    private nint SetHook(LowLevelMouseProc lowLevelMouseProc)
     {
         using (var currentProcess = Process.GetCurrentProcess())
         using (var currentProcessMainModule = currentProcess.MainModule)
@@ -241,12 +241,12 @@ public class OverlayWindow : Window
             }
         }
 
-        return IntPtr.Zero;
+        return 0;
     }
 
-    private IntPtr OnMouseMoveProcedure(int nCode, IntPtr wParam, IntPtr lParam)
+    private nint OnMouseMoveProcedure(int nCode, nint wParam, nint lParam)
     {
-        if (nCode >= 0 && wParam == (IntPtr)WM_MOUSEMOVE)
+        if (nCode >= 0 && wParam == (nint)WM_MOUSEMOVE)
         {
             var hookStruct = Marshal.PtrToStructure<MSLLHOOKSTRUCT>(lParam);
 
@@ -311,19 +311,19 @@ public class OverlayWindow : Window
         brush.GradientOrigin = new Point(x, y);
     }
 
-    private delegate IntPtr LowLevelMouseProc(int nCode, IntPtr wParam, IntPtr lParam);
+    private delegate nint LowLevelMouseProc(int nCode, nint wParam, nint lParam);
 
     [DllImport("user32.dll")]
-    private static extern IntPtr SetWindowsHookEx(int idHook, LowLevelMouseProc lpfn, IntPtr hMod, uint dwThreadId);
+    private static extern nint SetWindowsHookEx(int idHook, LowLevelMouseProc lpfn, nint hMod, uint dwThreadId);
 
     [DllImport("user32.dll")]
-    private static extern bool UnhookWindowsHookEx(IntPtr hhk);
+    private static extern bool UnhookWindowsHookEx(nint hhk);
 
     [DllImport("user32.dll")]
-    private static extern IntPtr CallNextHookEx(IntPtr hhk, int nCode, IntPtr wParam, IntPtr lParam);
+    private static extern nint CallNextHookEx(nint hhk, int nCode, nint wParam, nint lParam);
 
     [DllImport("kernel32.dll")]
-    private static extern IntPtr GetModuleHandle(string lpModuleName);
+    private static extern nint GetModuleHandle(string lpModuleName);
 
     [DllImport("user32.dll")]
     private static extern bool GetCursorPos(out POINT lpPoint);
@@ -348,7 +348,7 @@ public class OverlayWindow : Window
         public uint mouseData;
         public uint flags;
         public uint time;
-        public IntPtr dwExtraInfo;
+        public nint dwExtraInfo;
     }
 #pragma warning restore SA1307
 }

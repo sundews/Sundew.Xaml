@@ -19,10 +19,10 @@ internal class MonitorInfo
 #pragma warning restore SA1310
 
     [DllImport("user32.dll")]
-    public static extern IntPtr MonitorFromWindow(IntPtr hwnd, uint dwFlags);
+    public static extern nint MonitorFromWindow(nint hwnd, uint dwFlags);
 
     [DllImport("user32.dll")]
-    public static extern bool GetMonitorInfo(IntPtr hMonitor, MONITORINFO lpmi);
+    public static extern bool GetMonitorInfo(nint hMonitor, MONITORINFO lpmi);
 
     [StructLayout(LayoutKind.Sequential)]
     public class MONITORINFO

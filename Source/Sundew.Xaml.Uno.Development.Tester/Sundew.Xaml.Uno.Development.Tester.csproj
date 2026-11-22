@@ -1,4 +1,4 @@
-<Project Sdk="Uno.Sdk">
+﻿<Project Sdk="Uno.Sdk">
 
   <PropertyGroup>
     <!--
@@ -6,8 +6,8 @@
       which a plain build agent does not have, so CI sets SundewUnoAllHeads=false and builds the desktop head alone.
     -->
     <SundewUnoAllHeads Condition="'$(SundewUnoAllHeads)' == ''">true</SundewUnoAllHeads>
-    <TargetFrameworks Condition="'$(SundewUnoAndroidOnly)' != 'true'">net10.0-desktop</TargetFrameworks>
-    <TargetFrameworks Condition="'$(SundewUnoAllHeads)' == 'true' And '$(SundewUnoAndroidOnly)' != 'true'">net10.0-desktop;net10.0-android;net10.0-ios;net10.0-browserwasm</TargetFrameworks>
+    <TargetFrameworks Condition="'$(SundewUnoAndroidOnly)' != 'true'">net11.0-desktop</TargetFrameworks>
+    <TargetFrameworks Condition="'$(SundewUnoAllHeads)' == 'true' And '$(SundewUnoAndroidOnly)' != 'true'">net11.0-desktop;net11.0-android;net11.0-ios;net11.0-browserwasm</TargetFrameworks>
     <!--
       Publishing the Android head compiled ahead of time needs this to be a single target framework project.
       A project with the plural is cross targeting, and publish then dispatches to an inner build; the NativeAOT
@@ -15,7 +15,7 @@
       library in it. The publish is run with no restore, so naming one framework here does not disturb what was
       restored for the other heads.
     -->
-    <TargetFramework Condition="'$(SundewUnoAndroidOnly)' == 'true'">net10.0-android</TargetFramework>
+    <TargetFramework Condition="'$(SundewUnoAndroidOnly)' == 'true'">net11.0-android</TargetFramework>
     <OutputType>Exe</OutputType>
     <RootNamespace>Sundew.Xaml.Uno.Development.Tester</RootNamespace>
     <UnoSingleProject>true</UnoSingleProject>
@@ -30,9 +30,13 @@
     <ApplicationPublisher>Sundews</ApplicationPublisher>
     <Description>Development tester for the Sundew.Xaml border on Uno Platform.</Description>
 
-    <!-- The Skia renderer is what SKCanvasElement, and so the Skia border surface, draws into. -->
+    <!--
+      Skia is what SKCanvasElement, and so the Skia border surface, draws into. Uno 7 renders with Skia on every
+      head whether this is said or not, but the feature is still what brings SkiaSharp itself along, which the
+      head needs because it draws a comparison sheet onto a surface of its own.
+    -->
     <UnoFeatures>
-      SkiaRenderer;
+      Skia;
     </UnoFeatures>
 
     <!-- The repository embeds untracked sources, which the heads here build without a PDB for. -->
@@ -41,7 +45,7 @@
     <EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>
   </PropertyGroup>
 
-  <PropertyGroup Condition="'$(TargetFramework)' == 'net10.0-desktop'">
+  <PropertyGroup Condition="'$(TargetFramework)' == 'net11.0-desktop'">
     <!-- NativeAOT, which this head supports and the Android, iOS and browser heads do not. It is set here rather
          than passed on the command line: a command line property reaches every referenced project, and the
          netstandard2.0 primitives library cannot be compiled ahead of time at all. -->
@@ -68,9 +72,9 @@
 
 
   <!--
-    NativeAOT for Android, which .NET 10 supports through a runtime pack of its own. It is deliberately not on by
-    default: with PublishAot set, an ordinary build runs the trimmer and the native compiler too, because an
-    Android app carries its code as a native library inside the apk. The launcher asks for it when it publishes.
+    NativeAOT for Android, which .NET 10 and later support through a runtime pack of their own. It is deliberately
+    not on by default: with PublishAot set, an ordinary build runs the trimmer and the native compiler too, because
+    an Android app carries its code as a native library inside the apk. The launcher asks for it when it publishes.
   -->
   <PropertyGroup Condition="$(TargetFramework.Contains('-android')) And '$(SundewAndroidAot)' == 'true'">
     <PublishAot>true</PublishAot>

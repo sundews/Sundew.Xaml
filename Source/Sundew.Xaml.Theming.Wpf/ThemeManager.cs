@@ -71,7 +71,11 @@ public sealed class ThemeManager : IThemeManager
     /// </summary>
     public bool AutoApplySystemThemeMode
     {
-        get => field;
+        get
+        {
+            return field;
+        }
+
         set
         {
             field = value;
@@ -115,7 +119,11 @@ public sealed class ThemeManager : IThemeManager
     /// </value>
     public Theme? CurrentTheme
     {
-        get => this.appliedTheme?.Theme;
+        get
+        {
+            return this.appliedTheme?.Theme;
+        }
+
         set
         {
             if (value != null)
@@ -130,7 +138,11 @@ public sealed class ThemeManager : IThemeManager
     /// </summary>
     public ThemeMode? CurrentThemeMode
     {
-        get => this.appliedThemeMode?.ThemeMode;
+        get
+        {
+            return this.appliedThemeMode?.ThemeMode;
+        }
+
         set
         {
             if (value != null)

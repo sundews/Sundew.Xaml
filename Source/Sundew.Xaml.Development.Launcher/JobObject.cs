@@ -25,15 +25,15 @@ public sealed class JobObject : IDisposable
     private const uint LimitKillOnJobClose = 0x2000;
     private const int ProcessIdList = 3;
 
-    private IntPtr handle;
+    private nint handle;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="JobObject"/> class.
     /// </summary>
     public JobObject()
     {
-        this.handle = CreateJobObject(IntPtr.Zero, null);
-        if (this.handle == IntPtr.Zero)
+        this.handle = CreateJobObject(0, null);
+        if (this.handle == 0)
         {
             return;
         }
@@ -59,7 +59,7 @@ public sealed class JobObject : IDisposable
     /// <param name="process">The process.</param>
     public void Add(Process process)
     {
-        if (this.handle != IntPtr.Zero)
+        if (this.handle != 0)
         {
             AssignProcessToJobObject(this.handle, process.Handle);
         }
@@ -76,17 +76,17 @@ public sealed class JobObject : IDisposable
     /// <returns>The process ids.</returns>
     public IReadOnlyList<int> GetProcessIds()
     {
-        if (this.handle == IntPtr.Zero)
+        if (this.handle == 0)
         {
             return [];
         }
 
         const int capacity = 512;
-        var size = (Marshal.SizeOf<uint>() * 2) + (IntPtr.Size * capacity);
+        var size = (Marshal.SizeOf<uint>() * 2) + (nint.Size * capacity);
         var block = Marshal.AllocHGlobal(size);
         try
         {
-            if (!QueryInformationJobObject(this.handle, ProcessIdList, block, (uint)size, IntPtr.Zero))
+            if (!QueryInformationJobObject(this.handle, ProcessIdList, block, (uint)size, 0))
             {
                 return [];
             }
@@ -95,7 +95,7 @@ public sealed class JobObject : IDisposable
             var ids = new List<int>(count);
             for (var index = 0; index < Math.Min(count, capacity); index++)
             {
-                ids.Add((int)Marshal.ReadIntPtr(block, (sizeof(uint) * 2) + (IntPtr.Size * index)));
+                ids.Add((int)Marshal.ReadIntPtr(block, (sizeof(uint) * 2) + (nint.Size * index)));
             }
 
             return ids;
@@ -111,27 +111,27 @@ public sealed class JobObject : IDisposable
     /// </summary>
     public void Dispose()
     {
-        if (this.handle != IntPtr.Zero)
+        if (this.handle != 0)
         {
             CloseHandle(this.handle);
-            this.handle = IntPtr.Zero;
+            this.handle = 0;
         }
     }
 
     [DllImport("kernel32.dll", CharSet = CharSet.Unicode)]
-    private static extern IntPtr CreateJobObject(IntPtr securityAttributes, string? name);
+    private static extern nint CreateJobObject(nint securityAttributes, string? name);
 
     [DllImport("kernel32.dll")]
-    private static extern bool SetInformationJobObject(IntPtr job, int informationClass, IntPtr information, uint informationLength);
+    private static extern bool SetInformationJobObject(nint job, int informationClass, nint information, uint informationLength);
 
     [DllImport("kernel32.dll")]
-    private static extern bool AssignProcessToJobObject(IntPtr job, IntPtr process);
+    private static extern bool AssignProcessToJobObject(nint job, nint process);
 
     [DllImport("kernel32.dll")]
-    private static extern bool CloseHandle(IntPtr handle);
+    private static extern bool CloseHandle(nint handle);
 
     [DllImport("kernel32.dll")]
-    private static extern bool QueryInformationJobObject(IntPtr job, int informationClass, IntPtr information, uint informationLength, IntPtr returnLength);
+    private static extern bool QueryInformationJobObject(nint job, int informationClass, nint information, uint informationLength, nint returnLength);
 
     [StructLayout(LayoutKind.Sequential)]
     private struct JobObjectBasicLimitInformation
@@ -139,10 +139,10 @@ public sealed class JobObject : IDisposable
         public long PerProcessUserTimeLimit;
         public long PerJobUserTimeLimit;
         public uint LimitFlags;
-        public UIntPtr MinimumWorkingSetSize;
-        public UIntPtr MaximumWorkingSetSize;
+        public nuint MinimumWorkingSetSize;
+        public nuint MaximumWorkingSetSize;
         public uint ActiveProcessLimit;
-        public UIntPtr Affinity;
+        public nuint Affinity;
         public uint PriorityClass;
         public uint SchedulingClass;
     }
@@ -163,9 +163,9 @@ public sealed class JobObject : IDisposable
     {
         public JobObjectBasicLimitInformation BasicLimitInformation;
         public IoCounters IoInfo;
-        public UIntPtr ProcessMemoryLimit;
-        public UIntPtr JobMemoryLimit;
-        public UIntPtr PeakProcessMemoryUsed;
-        public UIntPtr PeakJobMemoryUsed;
+        public nuint ProcessMemoryLimit;
+        public nuint JobMemoryLimit;
+        public nuint PeakProcessMemoryUsed;
+        public nuint PeakJobMemoryUsed;
     }
 }

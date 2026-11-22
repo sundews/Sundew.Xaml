@@ -1,4 +1,4 @@
-// --------------------------------------------------------------------------------------------------------------------
+﻿// --------------------------------------------------------------------------------------------------------------------
 // <copyright file="Program.cs" company="Sundews">
 // Copyright (c) Sundews. All rights reserved.
 // Licensed under the MIT license. See LICENSE file in the project root for full license information.
@@ -15,12 +15,10 @@ public static class Program
     [STAThread]
     public static void Main(string[] args)
     {
-        // Said before the host is built, because a window with a backdrop is see through and this head's OpenGL
-        // path never clears a surface that is: everything drawn over such a window stays on it, a closed combo box
-        // leaving the list it dropped behind. Vulkan draws on the graphics card the same as OpenGL does and clears
-        // the surface properly; turning OpenGL off instead leaves the drawing to the processor.
-        global::Uno.UI.FeatureConfiguration.Rendering.UseVulkanOnWin32 = true;
-
+        // Nothing is said about the renderer here any more. Uno 7 draws this head with Vulkan on Win32 of its own
+        // accord, which is what a window with a backdrop needs: the OpenGL path it used to take never cleared a see
+        // through surface, so everything drawn over such a window stayed on it, a closed combo box leaving the list
+        // it dropped behind.
         var host = UnoPlatformHostBuilder.Create()
             .App(() => new App())
             .UseX11()
