@@ -18,6 +18,7 @@ public partial class MainWindow : Window
     private SubtitleOverlay? overlay;
     private DispatcherTimer? animationTimer;
     private FullWindowDemo? fullWindow;
+    private PageStackDemo? pageStackDemo;
 
     public MainWindow()
     {
@@ -31,7 +32,14 @@ public partial class MainWindow : Window
             fullWindowButton.Click += (_, _) => this.ShowFullWindow();
         }
 
+        if (this.Content is MainView { PageStackOpener: { } pageStackButton })
+        {
+            pageStackButton.IsVisible = true;
+            pageStackButton.Click += (_, _) => this.ShowPageStack();
+        }
+
         this.Closed += (_, _) => this.fullWindow?.Close();
+        this.Closed += (_, _) => this.pageStackDemo?.Close();
 
         // The overlay is a window of its own, always on top, so it sits over whatever else is being compared.
         // That is the point of it, and a nuisance when the border is what is being looked at, so it is off until
@@ -72,6 +80,20 @@ public partial class MainWindow : Window
         this.fullWindow = fullWindowDemo;
         fullWindowDemo.Closed += (_, _) => this.fullWindow = null;
         fullWindowDemo.Show();
+    }
+
+    private void ShowPageStack()
+    {
+        if (this.pageStackDemo != null)
+        {
+            this.pageStackDemo.Activate();
+            return;
+        }
+
+        var demo = new PageStackDemo();
+        this.pageStackDemo = demo;
+        demo.Closed += (_, _) => this.pageStackDemo = null;
+        demo.Show();
     }
 
     private void ShowOverlay()

@@ -13,11 +13,15 @@ using Sundew.Xaml.Development;
 
 public partial class MainView : UserControl
 {
+    private PageStackDemo? pageStackDemo;
+
     public MainView()
     {
         this.InitializeComponent();
         this.RuntimeLabel.Text = RuntimeName;
         this.Loaded += this.ShowRuntime;
+        this.PageStackToggle.Checked += (_, _) => this.ShowPageStack(true);
+        this.PageStackToggle.Unchecked += (_, _) => this.ShowPageStack(false);
     }
 
     /// <summary>
@@ -29,6 +33,27 @@ public partial class MainView : UserControl
     /// Gets the button that asks for the full window, which the window hosting this sheet answers.
     /// </summary>
     internal Button FullWindowOpener => this.FullWindowButton;
+
+    /// <summary>
+    /// Shows the page stack demo in place of the sheet, or the sheet again. The demo is made the first time it is
+    /// asked for and kept, so that it is on the page it was left on when it is shown again.
+    /// </summary>
+    private void ShowPageStack(bool show)
+    {
+        if (show && this.pageStackDemo is null)
+        {
+            this.pageStackDemo = new PageStackDemo();
+            Grid.SetRow(this.pageStackDemo, 1);
+            this.ContentGrid.Children.Add(this.pageStackDemo);
+        }
+
+        if (this.pageStackDemo is not null)
+        {
+            this.pageStackDemo.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
+        }
+
+        this.ExamplesView.Visibility = show ? Visibility.Collapsed : Visibility.Visible;
+    }
 
     /// <summary>
     /// Shows how this head is running and how long it took to get here. The time is settled on the way in, the

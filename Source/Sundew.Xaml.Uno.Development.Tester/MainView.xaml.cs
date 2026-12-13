@@ -14,12 +14,15 @@ using Sundew.Xaml.Development;
 public partial class MainView : UserControl
 {
     private FullWindowDemo? fullWindow;
+    private PageStackDemo? pageStackDemo;
 
     public MainView()
     {
         this.InitializeComponent();
         this.RuntimeLabel.Text = RuntimeName;
         this.Loaded += this.ShowRuntime;
+        this.PageStackToggle.Checked += (_, _) => this.ShowPageStack(true);
+        this.PageStackToggle.Unchecked += (_, _) => this.ShowPageStack(false);
 
         // Wired here rather than in a window of the tester's own, this head having none: the app hands the view
         // straight to a window of the framework's. A head with no second window to open keeps the button away.
@@ -49,6 +52,27 @@ public partial class MainView : UserControl
         this.fullWindow = fullWindowDemo;
         fullWindowDemo.Closed += (_, _) => this.fullWindow = null;
         fullWindowDemo.Activate();
+    }
+
+    /// <summary>
+    /// Shows the page stack demo in place of the sheet, or the sheet again. The demo is made the first time it is
+    /// asked for and kept, so that it is on the page it was left on when it is shown again.
+    /// </summary>
+    private void ShowPageStack(bool show)
+    {
+        if (show && this.pageStackDemo is null)
+        {
+            this.pageStackDemo = new PageStackDemo();
+            Grid.SetRow(this.pageStackDemo, 1);
+            this.ContentGrid.Children.Add(this.pageStackDemo);
+        }
+
+        if (this.pageStackDemo is not null)
+        {
+            this.pageStackDemo.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
+        }
+
+        this.ExamplesView.Visibility = show ? Visibility.Collapsed : Visibility.Visible;
     }
 
     /// <summary>

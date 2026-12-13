@@ -4,8 +4,10 @@
     <TargetFrameworks>netstandard2.0;net8.0;net11.0</TargetFrameworks>
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>Sundew.Xaml.Controls</RootNamespace>
-    <Description>Platform neutral primitives shared by the Sundew.Xaml border controls:
+    <Description>Platform neutral primitives shared by the Sundew.Xaml controls:
 - BorderLayoutCalculator - Computes the edge, corner and background geometry of a four sided border.
+- PageStackController - The behavior of the snapping page stack (snapping, scroll animation, page realization and nested scrolling), driven by each platform's PageStack through IPageStackHost.
+- PageSnapGeometry, PageRealizationPlanner, ItemRemapper and ScrollLimitPulse - The page stack's geometry, realization, item tracking and scroll limit feedback.
     </Description>
   </PropertyGroup>
 

@@ -1,0 +1,20 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:sx="using:Sundew.Xaml.Controls"
+        x:Class="Sundew.Xaml.Avalonia.Development.Tester.PageStackDemo"
+        Title="Page stack" Width="1100" Height="760">
+  <Grid ColumnDefinitions="220,*" RowDefinitions="Auto,*">
+    <!-- What the stack can be told, so that each can be tried while scrolling. -->
+    <StackPanel Grid.ColumnSpan="2" Orientation="Horizontal" Spacing="16" Margin="12,8">
+      <CheckBox x:Name="ChainingToggle" Content="Nested scroll chaining" IsChecked="True"/>
+      <CheckBox x:Name="FillToggle" Content="Fill viewport"/>
+      <CheckBox x:Name="AnimationToggle" Content="Animation" IsChecked="True"/>
+      <TextBlock x:Name="LimitLabel" VerticalAlignment="Center" Opacity="0.7"/>
+    </StackPanel>
+
+    <!-- The navigation the stack keeps in step with: selecting a page scrolls there, scrolling selects it. -->
+    <ListBox x:Name="PageList" Grid.Row="1" Margin="8,0,0,8"/>
+
+    <sx:PageStack x:Name="Stack" Grid.Row="1" Grid.Column="1" MaxPageWidth="760"/>
+  </Grid>
+</Window>

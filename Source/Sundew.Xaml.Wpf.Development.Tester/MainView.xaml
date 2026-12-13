@@ -53,10 +53,13 @@
                 <CheckBox x:Name="SubtitleOverlayToggle" Grid.Column="3" Content="Subtitle overlay" VerticalAlignment="Center" Margin="12,0,4,0"/>
                 <!-- A window of its own, so only a head that hands out windows can show it. -->
                 <Button x:Name="FullWindowButton" Grid.Column="4" Content="Full window" VerticalAlignment="Center" Margin="8,0,4,0" Padding="8,2"/>
+                <!-- A window of its own too: a page stack needs a bounded height to scroll in. -->
+                <Button x:Name="PageStackButton" Grid.Column="5" Content="Page stack" VerticalAlignment="Center" Margin="4,0,4,0" Padding="8,2"/>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition />
                     <ColumnDefinition Width="50"/>
+                    <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>

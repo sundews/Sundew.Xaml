@@ -32,4 +32,14 @@
     <Compile Include="..\Shared\Rendering\*.cs" LinkBase="Shared\Rendering" />
   </ItemGroup>
 
+  <!--
+    How the WinUI page stack tells its own scrolling from the user's, against a scroll viewer that applies an offset
+    asynchronously. It knows nothing of WinUI, so it is tested here as source, without a WinUI test host.
+  -->
+  <ItemGroup>
+    <Compile Include="..\Sundew.Xaml.Controls.WinUI\ScrollRequestLedger.cs" Link="WinUI\ScrollRequestLedger.cs" />
+    <!-- How the page stack recognizes a touch pan on Uno, which raises no direct manipulation events. -->
+    <Compile Include="..\Sundew.Xaml.Controls.WinUI\UnoPanTracker.cs" Link="WinUI\UnoPanTracker.cs" />
+  </ItemGroup>
+
 </Project>

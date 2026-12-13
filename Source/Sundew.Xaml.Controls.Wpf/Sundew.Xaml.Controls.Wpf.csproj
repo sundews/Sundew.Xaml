@@ -8,6 +8,7 @@
 		<Description>Various WPF controls:
 - Border - A border supporting individual brushes for each side.
 - FullWindow - A Window with no non client area, so that the caption and its buttons can be drawn as content.
+- PageStack - A snapping page stack: pages in one vertical scroller that come to rest with a page at the top, with only nearby pages realized and feedback on a nested scroller's scrollbar when it is at its end.
 - Overlays.OverlayWindow - A click through overlay Window.
 - Overlays.SubtitleOverlay - An overlay Window for displaying subtitles.
 		</Description>

@@ -35,7 +35,7 @@
         <GradientStop Color="#FFEBE2F9" Offset="1"/>
       </LinearGradientBrush>
     </Grid.Background>
-    <Grid Background="#339B50F9">
+    <Grid x:Name="ContentGrid" Background="#339B50F9">
       <Grid.RowDefinitions>
         <RowDefinition Height="Auto"/>
         <RowDefinition/>
@@ -45,6 +45,7 @@
           <ColumnDefinition Width="Auto"/>
           <ColumnDefinition/>
           <ColumnDefinition Width="50"/>
+          <ColumnDefinition Width="Auto"/>
           <ColumnDefinition Width="Auto"/>
           <ColumnDefinition Width="Auto"/>
         </Grid.ColumnDefinitions>
@@ -59,8 +60,10 @@
         <CheckBox x:Name="SubtitleOverlayToggle" Grid.Column="3" Content="Subtitle overlay" VerticalAlignment="Center" Margin="12,0,4,0"/>
         <!-- A window of its own, which the window hosting this sheet is what opens. -->
         <Button x:Name="FullWindowButton" Grid.Column="4" Content="Full window" VerticalAlignment="Center" Margin="8,0,4,0" Padding="8,2"/>
+        <!-- The page stack, shown in place of this sheet, so that every head can show it, windows or not. -->
+        <ToggleButton x:Name="PageStackToggle" Grid.Column="5" Content="Page stack" VerticalAlignment="Center" Margin="4,0,4,0" Padding="8,2"/>
       </Grid>
-      <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"
+      <ScrollViewer x:Name="ExamplesView" Grid.Row="1" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"
                     HorizontalScrollMode="Auto" VerticalScrollMode="Auto" ZoomMode="Disabled">
         <!-- WinUI has no LayoutTransform, so the zoom is a render transform. It scales what is already drawn
              rather than laying the sheet out larger, which is the nearest WinUI equivalent. -->

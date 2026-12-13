@@ -39,6 +39,12 @@ public partial class App : Application
     /// </remarks>
     private const string DefaultPositionOption = "--default-position";
 
+    /// <summary>
+    /// Opens the page stack demo in a window of its own rather than the sheet, so that it can be looked at without
+    /// the borders the sheet draws with Win2D.
+    /// </summary>
+    private const string PageStackOption = "--page-stack";
+
     private Window? window;
 
     public App()
@@ -58,7 +64,9 @@ public partial class App : Application
             return;
         }
 
-        this.window = new MainWindow();
+        this.window = Array.IndexOf(commandLine, PageStackOption) >= 0
+            ? new Window { Title = "Sundew.Xaml WinUI Tester - Page stack", Content = new PageStackDemo() }
+            : new MainWindow();
         this.window.Activate();
     }
 

@@ -3,6 +3,9 @@
 ## Controls:
 * Border - A custom four-sided border, allowing more control over corner transitions.
   (WPF, Avalonia, WinUI, Uno, MAUI)
+* PageStack - A snapping page stack: pages in one vertical scroller that always come to rest with a page at the top,
+  with only the pages near the active one realized, and visible feedback when a scroller inside a page is at its end.
+  (WPF, Avalonia, WinUI, Uno)
 
 ### Examples:
 ![Examples](Source/Resources/Examples.png)
@@ -65,6 +68,35 @@ serve `Windows.UI.Color` on WinUI and Uno and the float channels of `Microsoft.M
   reliable from inside a control, and the canvas knows it exactly, rounding included.
 * A MAUI corner radius is ordered top left, top right, bottom left, bottom right, where WinUI goes round the
   other way, so the inner radius the content is clipped to is reordered on the way out of the calculator.
+
+### Page stack notes:
+* A page stack shows a list of pages one under the other in a single scroller. One wheel notch or Page Down
+  moves one page, and every scroll, a touch pan or a thumb drag included, comes to rest with a page edge at the top. A page taller than the
+  viewport is scrolled through in steps before the stack moves on, so nothing on it is skipped. `ActiveIndex`
+  follows the scrolling, and setting it scrolls.
+* Only the pages within `RealizationRadius` of the active page, and the pages in the viewport, have controls;
+  `PageRealized` and `PageUnrealized` say when. A radius at least as large as the number of pages realizes every
+  page; `int.MaxValue` works too. With `KeepPagesRealized` on, pages are still realized as they come within reach,
+  but keep their controls once they have them, so their state survives scrolling away. Heights of pages that were
+  never realized are estimated, and the view is kept anchored when the estimates are corrected.
+* A scroller inside a page gets the wheel first. With `IsNestedScrollChainingEnabled` on, the wheel passes on to
+  the stack once that scroller is at its end. With it off, the wheel stops there, and so that the stop does not look
+  like a broken wheel the inner scrollbar shows why: it is shown, its end lights up in the accent color
+  (`ScrollLimitColor`), and its thumb squashes against that end, more with each push. Scrolling the other way
+  clears it at once. `IsAnimationEnabled="False"` keeps the glow and drops the squash, `ScrollLimitFeedback="None"`
+  drops both, and `ScrollLimitReached` is raised either way. A control in a page that uses the wheel without a scroll
+  viewer, a data grid or a spinner say, keeps it while it uses it.
+* All of the behavior lives in `PageStackController` in `Sundew.Xaml.Controls.Primitives`, which knows no UI
+  framework. Each platform's `PageStack` implements `IPageStackHost`: a scroll viewer to move, a panel that lays the
+  pages out, a frame callback and a timer. The controller is tested on its own against a fake host.
+* `IPageStackHost.ScrollTo` returns where the scroll viewer is, or will be, because WPF applies an offset at its
+  next layout pass and WinUI and Uno apply `ChangeView` asynchronously. WinUI and Uno keep a ledger of the offsets
+  asked for and not yet reported, so that the stack's own scrolling is never taken for the user's.
+* Platform differences: WPF has no per-scroller chaining switch, so the opt-out is the attached
+  `PageStack.IsScrollChainingEnabled`, which WinUI and Uno honor too. On WinUI and Uno `ActiveIndex` has to be bound
+  with `Mode=TwoWay`, as WinUI has no default binding mode. Touch pans, and on WinUI precision touchpad pans too, are
+  passed on by the nested scroll viewer itself, so the chaining switch and the limit feedback apply to the mouse wheel,
+  and on Uno to a touchpad, which sends wheel events there.
 
 ### Tester launcher:
 `Sundew.Xaml.Development.Launcher` starts the testers side by side, which is how the border is compared across

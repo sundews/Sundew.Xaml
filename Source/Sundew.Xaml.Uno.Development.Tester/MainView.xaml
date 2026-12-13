@@ -38,7 +38,7 @@
     </Grid.Background>
     <!-- Android 15 draws the app edge to edge, so without this the zoom slider sits under the status bar.
          The gradient behind stays full bleed; only what is read and touched is inset. -->
-    <Grid Background="#339B50F9" behaviors:VisibleBoundsPadding.PaddingMask="All">
+    <Grid x:Name="ContentGrid" Background="#339B50F9" behaviors:VisibleBoundsPadding.PaddingMask="All">
       <Grid.RowDefinitions>
         <RowDefinition Height="Auto"/>
         <RowDefinition/>
@@ -48,6 +48,7 @@
           <ColumnDefinition Width="Auto"/>
           <ColumnDefinition/>
           <ColumnDefinition Width="50"/>
+          <ColumnDefinition Width="Auto"/>
           <ColumnDefinition Width="Auto"/>
         </Grid.ColumnDefinitions>
         <!-- Which tester this is, because on a phone or a tablet there is no window title to say so. -->
@@ -60,8 +61,10 @@
         <TextBlock Text="{Binding ElementName=ZoomSlider, Path=Value}" Grid.Column="2" VerticalAlignment="Center"/>
         <!-- A window of its own, so only a head that hands out windows shows it. -->
         <Button x:Name="FullWindowButton" Grid.Column="3" Content="Full window" VerticalAlignment="Center" Margin="8,0,4,0" Padding="8,2"/>
+        <!-- The page stack, shown in place of this sheet, so that every head can show it, windows or not. -->
+        <ToggleButton x:Name="PageStackToggle" Grid.Column="4" Content="Page stack" VerticalAlignment="Center" Margin="4,0,4,0" Padding="8,2"/>
       </Grid>
-      <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"
+      <ScrollViewer x:Name="ExamplesView" Grid.Row="1" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"
                     HorizontalScrollMode="Auto" VerticalScrollMode="Auto" ZoomMode="Disabled">
         <!-- WinUI has no LayoutTransform, so the zoom is a render transform. It scales what is already drawn
              rather than laying the sheet out larger, which is the nearest WinUI equivalent. -->

@@ -24,6 +24,11 @@ public partial class App : Application
     private const string FullWindowOption = "--full-window";
 
     /// <summary>
+    /// Opens with the page stack demo rather than the sheet, so that it can be looked at on its own.
+    /// </summary>
+    private const string PageStackOption = "--page-stack";
+
+    /// <summary>
     /// The device pixel scale a captured sheet is rounded to, stated rather than taken from the display,
     /// so that the sheet is the same whatever the display it was captured on.
     /// </summary>
@@ -47,10 +52,20 @@ public partial class App : Application
         }
 
         // The full window can also be the window this head opens with, rather than one opened from the
-        // sheet, so that it can be looked at on its own.
-        this.window = Array.IndexOf(commandLine, FullWindowOption) >= 0
-            ? new FullWindowDemo()
-            : new Window { Content = new MainView() };
+        // sheet, so that it can be looked at on its own, and so can the page stack.
+        if (Array.IndexOf(commandLine, FullWindowOption) >= 0)
+        {
+            this.window = new FullWindowDemo();
+        }
+        else if (Array.IndexOf(commandLine, PageStackOption) >= 0)
+        {
+            this.window = new Window { Content = new PageStackDemo() };
+        }
+        else
+        {
+            this.window = new Window { Content = new MainView() };
+        }
+
         this.window.Activate();
     }
 
