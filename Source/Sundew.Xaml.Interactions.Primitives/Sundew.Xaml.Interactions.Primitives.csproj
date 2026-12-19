@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>netstandard2.0;net8.0;net11.0</TargetFrameworks>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>Sundew.Xaml.Interactions</RootNamespace>
+    <Description>Platform neutral primitives shared by the Sundew.Xaml interactions, which let touch and pen ask for the context menu and for help as the mouse does:
+- ContactRecognizer - Recognizes what a touch or pen contact means: a tap, a swipe that asks for the context menu, a long swipe that runs an action, or a still hold that asks for help.
+- HelpPlacement - Places help beside a finger, so that the finger does not cover it.
+- HoverFilter - Tells real mouse hover from the cursor a platform moves to where a finger was lifted.
+    </Description>
+  </PropertyGroup>
+</Project>

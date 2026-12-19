@@ -100,11 +100,17 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Sundew.Xaml.Controls.Avalonia\Sundew.Xaml.Controls.Avalonia.csproj" />
+    <ProjectReference Include="..\Sundew.Xaml.Interactions.Avalonia\Sundew.Xaml.Interactions.Avalonia.csproj" />
   </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="Avalonia" />
     <PackageReference Include="Avalonia.Themes.Fluent" />
+  </ItemGroup>
+
+  <!-- The interactions demo is driven by the headless tests, which reach into it. -->
+  <ItemGroup>
+    <InternalsVisibleTo Include="Sundew.Xaml.Avalonia.Development.Tests" />
   </ItemGroup>
 
   <!-- Each head brings its own windowing and its own entry point. -->

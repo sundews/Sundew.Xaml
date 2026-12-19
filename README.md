@@ -331,6 +331,37 @@ half a pixel apart, because Uno rounds some layout to the pixel grid of the disp
   that overflows is cut off on both platforms rather than being drawn over the border and beyond it.
   `ClipContentToCornerRadius` then decides whether that clip follows the corners or is the plain content rectangle.
 
+## Interactions (Avalonia):
+Touch and pen ask for the context menus and tooltips an application already has, the way the mouse does: a sideways
+swipe opens the context menu as a right click does, and a finger held still shows the tooltip as hovering does. Set
+once on a window or a view, nothing below it declares anything for touch. In `Sundew.Xaml.Interactions.Avalonia`,
+on the `http://sundew.dev/xaml` namespace, with the recognition itself in `Sundew.Xaml.Interactions.Primitives`.
+* Interactions.Mode - `Unified` maps touch and pen as described; `Platform` keeps the platform's own long press for
+  the menu, and touch shows no tooltips.
+* Interactions.SwipeLeftCommand and SwipeRightCommand - An action a long swipe runs, past the stop where a short
+  swipe opens the menu, as mail apps delete or archive.
+* Interactions.HoldCommand - An action of an element's own that a hold runs instead of showing the tooltip. Make it a
+  shortcut to something the element's menu also offers, since the mouse and the keyboard have no hold.
+* Interactions.Recognized - Reports what was asked for, how and how quickly, whichever input asked.
+* Interactions.Options - The distances and times gestures are told apart by.
+
+```xml
+<UserControl xmlns:sx="http://sundew.dev/xaml" sx:Interactions.Mode="Unified">
+```
+
+### Interactions notes:
+* The tooltip a hold shows is placed beside the finger rather than under it, stays for a moment after the finger
+  lifts, and on an element that also has a context menu it adds a line saying that it can be swiped, so the slow
+  gesture teaches the fast one.
+* Text boxes keep their own touch behavior: a tap places the caret, a double tap selects a word, and the handles
+  adjust the selection. Only the hold and the swipe change.
+* On Windows, the mode turns off the platform's press and hold square for its window, and tells real mouse hover
+  from the cursor Windows moves to where a finger was lifted, which would otherwise open a tooltip under it.
+* The Avalonia tester's Interactions button opens a demo: a file list whose rows can be swiped and held, a toolbar
+  whose buttons explain themselves, and a log of every request and the input it came from. The headless tests in
+  `Sundew.Xaml.Avalonia.Development.Tests` drive it with simulated touch, pen, mouse and keyboard.
+* Why: [Unifying interactions across form factors](https://blog.sundew.dev/blog/Unifying%20interactions%20across%20form%20factors/).
+
 ## Theming (WPF):
 * ThemeManager - A theme manager with support for themes, theme modes and automatic synchronization with system theme.
 * ThemeResourceDictionary - A caching resource dictionary for managing themes.

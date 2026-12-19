@@ -23,6 +23,8 @@ jobs:
       solutionPath: ./Source/Sundew.Xaml.slnx
       primitivesTestsPath: ./Sundew.Xaml.Controls.Primitives.Tests/Sundew.Xaml.Controls.Primitives.Tests.csproj
       wpfTestsPath: ./Sundew.Xaml.Development.Tests/Sundew.Xaml.Wpf.Development.Tests.csproj
+      interactionsPrimitivesTestsPath: ./Sundew.Xaml.Interactions.Primitives.Tests/Sundew.Xaml.Interactions.Primitives.Tests.csproj
+      avaloniaTestsPath: ./Sundew.Xaml.Avalonia.Development.Tests/Sundew.Xaml.Avalonia.Development.Tests.csproj
       versioningProjectPath: ./Source/Sundew.Xaml.Controls.Wpf/Sundew.Xaml.Controls.Wpf.csproj
       unoTesterPath: ./Source/Sundew.Xaml.Uno.Development.Tester
       repository: 'https://sundew-dev:${{ secrets.SUNDEW_DEV_TOKEN }}@github.com/sundews/Sundew.Xaml.git'
@@ -115,6 +117,19 @@ jobs:
       working-directory: ${{ env.solutionDir }}
       run: >
         dotnet test ${{ env.wpfTestsPath }}
+        --verbosity normal --configuration ${{ steps.stage-build.outputs.buildConfiguration }} --no-build
+        -p:SundewUnoAllHeads=false -p:SundewAvaloniaAllHeads=false -p:SundewMauiAllHeads=false
+    - name: Test interactions primitives
+      working-directory: ${{ env.solutionDir }}
+      run: >
+        dotnet test ${{ env.interactionsPrimitivesTestsPath }}
+        --verbosity normal --configuration ${{ steps.stage-build.outputs.buildConfiguration }} --no-build
+        -p:SundewUnoAllHeads=false -p:SundewAvaloniaAllHeads=false -p:SundewMauiAllHeads=false
+    # The interactions, driven with simulated touch, mouse and keyboard in a headless Avalonia window.
+    - name: Test Avalonia development
+      working-directory: ${{ env.solutionDir }}
+      run: >
+        dotnet test ${{ env.avaloniaTestsPath }}
         --verbosity normal --configuration ${{ steps.stage-build.outputs.buildConfiguration }} --no-build
         -p:SundewUnoAllHeads=false -p:SundewAvaloniaAllHeads=false -p:SundewMauiAllHeads=false
     - name: 'NuGet login'

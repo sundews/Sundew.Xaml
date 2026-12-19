@@ -1,0 +1,174 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="using:Sundew.Xaml.Avalonia.Development.Tester"
+             xmlns:ui="using:Sundew.Xaml.Interactions"
+             x:Class="Sundew.Xaml.Avalonia.Development.Tester.InteractionsDemo"
+             x:DataType="local:InteractionsDemoViewModel"
+             ui:Interactions.Mode="Unified">
+  <!--
+    The mode is set once, here, and nothing below declares anything for touch: every element that has a context menu
+    can be swiped, and every element that has a tooltip can be held. The picker in the side panel switches it to the
+    platform's default, a long press for the menu and no tooltips, to compare the two. The files also have actions for a
+    long swipe, delete to the left and favorite to the right, which a short swipe leaves to the menu. In the unified mode a
+    few elements keep the hold for an action of their own instead of a tooltip: the upload button opens its menu, whose
+    items say what it uploads, and a line of the log is copied, as a message is in a chat app.
+  -->
+  <!--
+    The demo's own look, kept with it rather than in the application, so that it is the same whether it opens as a window
+    of its own or in place of the examples on a head with a single view.
+  -->
+  <UserControl.Styles>
+    <StyleInclude Source="avares://Sundew.Xaml.Avalonia.Development.Tester/InteractionsDemoStyles.axaml" />
+  </UserControl.Styles>
+  <!-- Drawn for a light theme, whatever the system's is. -->
+  <ThemeVariantScope RequestedThemeVariant="Light">
+    <Grid x:Name="Layout" ColumnDefinitions="*,Auto" RowDefinitions="Auto,*,Auto">
+
+      <!-- Toolbar: icon buttons, whose meaning is what a tooltip is for. -->
+      <Border Grid.ColumnSpan="2" Classes="toolbar">
+        <DockPanel LastChildFill="True">
+          <StackPanel x:Name="ToolButtons" Orientation="Horizontal" Spacing="2">
+            <Button x:Name="NewButton" Classes="tool" ToolTip.Tip="New document" Click="OnToolClicked" Tag="New document">
+              <PathIcon Data="{StaticResource NewIcon}" />
+              <Button.ContextMenu>
+                <ContextMenu>
+                  <MenuItem Header="New document" Click="OnToolMenuClicked" />
+                  <MenuItem Header="New spreadsheet" Click="OnToolMenuClicked" />
+                  <MenuItem Header="New folder" Click="OnToolMenuClicked" />
+                </ContextMenu>
+              </Button.ContextMenu>
+            </Button>
+            <Button x:Name="UploadButton" Classes="tool" ToolTip.Tip="Upload files" Click="OnToolClicked" Tag="Upload">
+              <PathIcon Data="{StaticResource UploadIcon}" />
+              <Button.ContextMenu>
+                <ContextMenu>
+                  <MenuItem Header="Upload files" Click="OnToolMenuClicked" />
+                  <MenuItem Header="Upload folder" Click="OnToolMenuClicked" />
+                </ContextMenu>
+              </Button.ContextMenu>
+            </Button>
+            <Button x:Name="SortButton" Classes="tool" ToolTip.Tip="Sort by name" Click="OnToolClicked" Tag="Sort">
+              <PathIcon Data="{StaticResource SortIcon}" />
+            </Button>
+            <Button x:Name="FilterButton" Classes="tool" ToolTip.Tip="Show only shared files" Click="OnToolClicked" Tag="Filter">
+              <PathIcon Data="{StaticResource FilterIcon}" />
+            </Button>
+            <Button x:Name="ShareButton" Classes="tool" ToolTip.Tip="Share this folder" Click="OnToolClicked" Tag="Share">
+              <PathIcon Data="{StaticResource ShareIcon}" />
+            </Button>
+          </StackPanel>
+          <Slider x:Name="ZoomSlider" DockPanel.Dock="Right" Width="110" Minimum="80" Maximum="140" Value="100"
+                  VerticalAlignment="Center" Margin="8,0" ToolTip.Tip="Row size" />
+          <TextBox x:Name="SearchBox" PlaceholderText="Search files" VerticalAlignment="Center" Margin="8,0" MinWidth="80"
+                   ToolTip.Tip="Search by file name" />
+        </DockPanel>
+      </Border>
+
+      <!-- The list: rows with a context menu, inside a list that pans vertically. -->
+      <ListBox x:Name="FileList" Grid.Row="1" ItemsSource="{Binding Files}" Selection="{Binding Selection}"
+               SelectionMode="Multiple" Classes="files">
+        <ListBox.ItemTemplate>
+          <DataTemplate x:DataType="local:FileItem">
+            <Panel Classes="row">
+              <!--
+                Revealed behind the card as it follows a swipe, so that the swipe shows where it leads: the menu first,
+                then, past the stop, the action, which fills the row with its colour once letting go runs it.
+              -->
+              <Border Classes="swipe-hint"
+                      Classes.favorite="{Binding #Card.(ui:Interactions.IsRightSwipeActionArmed)}"
+                      Classes.delete="{Binding #Card.(ui:Interactions.IsLeftSwipeActionArmed)}"
+                      Opacity="{Binding #Card.(ui:Interactions.SwipeProgress)}">
+                <Grid ColumnDefinitions="Auto,Auto,*,Auto,Auto">
+                  <PathIcon Classes="menu" Data="{StaticResource MenuIcon}" />
+                  <PathIcon Grid.Column="1" Classes="action" Data="{StaticResource StarIcon}" />
+                  <PathIcon Grid.Column="3" Classes="action" Data="{StaticResource TrashIcon}" />
+                  <PathIcon Grid.Column="4" Classes="menu" Data="{StaticResource MenuIcon}" />
+                </Grid>
+              </Border>
+              <Border x:Name="Card"
+                      Classes="card"
+                      ToolTip.Tip="{Binding Name}"
+                      ui:Interactions.SwipeLeftCommand="{Binding $parent[local:InteractionsDemo].ViewModel.DeleteCommand}"
+                      ui:Interactions.SwipeRightCommand="{Binding $parent[local:InteractionsDemo].ViewModel.FavoriteCommand}">
+                <Border.ContextMenu>
+                  <ContextMenu>
+                    <MenuItem Header="Open" Click="OnFileCommand" />
+                    <MenuItem Header="Rename" Click="OnFileCommand" />
+                    <MenuItem Header="Duplicate" Click="OnFileCommand" />
+                    <MenuItem Header="Share…" Click="OnFileCommand" />
+                    <MenuItem Header="Move to…" Click="OnFileCommand" />
+                    <Separator />
+                    <MenuItem Header="Delete" Click="OnFileCommand" />
+                  </ContextMenu>
+                </Border.ContextMenu>
+                <Grid ColumnDefinitions="Auto,*,Auto">
+                  <Border Classes="glyph" ToolTip.Tip="{Binding KindToolTip}">
+                    <TextBlock Text="{Binding Glyph}" />
+                  </Border>
+                  <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                    <TextBlock Classes="name" Text="{Binding Name}" />
+                    <TextBlock Classes="secondary" Text="{Binding Details}" />
+                  </StackPanel>
+                  <Button Grid.Column="2" Classes="tool favorite" ToolTip.Tip="Add to favorites" Click="OnFavoriteClicked">
+                    <PathIcon Data="{StaticResource StarIcon}" />
+                  </Button>
+                </Grid>
+              </Border>
+            </Panel>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+
+      <!-- What was asked for, and how: the same two requests, whichever input asked. -->
+      <!-- Placed by its style, which moves it under the list on a narrow window. -->
+      <Border x:Name="LogPanel" Classes="log">
+        <DockPanel>
+          <StackPanel DockPanel.Dock="Top" Spacing="6">
+            <DockPanel>
+              <ComboBox x:Name="ModeBox" DockPanel.Dock="Right" SelectedIndex="0"
+                        ToolTip.Tip="How touch and pen ask for menus and tooltips">
+                <ComboBoxItem Content="Unified" Tag="{x:Static ui:InteractionMode.Unified}" />
+                <ComboBoxItem Content="Platform" Tag="{x:Static ui:InteractionMode.Platform}" />
+              </ComboBox>
+              <TextBlock Classes="heading" Text="One request, every input" VerticalAlignment="Center" />
+            </DockPanel>
+            <Grid Classes="legend" ColumnDefinitions="Auto,*,*" RowDefinitions="Auto,Auto,Auto,Auto">
+              <TextBlock Grid.Column="1" Classes="legend-head" Text="Context menu" />
+              <TextBlock Grid.Column="2" Classes="legend-head" Text="Tooltip" />
+              <TextBlock Grid.Row="1" Classes="legend-head" Text="Mouse" />
+              <TextBlock Grid.Row="1" Grid.Column="1" Text="Right click" />
+              <TextBlock Grid.Row="1" Grid.Column="2" Text="Hover" />
+              <TextBlock Grid.Row="2" Classes="legend-head" Text="Touch, pen" />
+              <TextBlock x:Name="TouchMenu" Grid.Row="2" Grid.Column="1" Text="Swipe sideways" />
+              <TextBlock x:Name="TouchToolTip" Grid.Row="2" Grid.Column="2" Text="Hold still" />
+              <TextBlock Grid.Row="3" Classes="legend-head" Text="Keyboard" />
+              <TextBlock Grid.Row="3" Grid.Column="1" Text="Menu key" />
+              <TextBlock Grid.Row="3" Grid.Column="2" Text="Focus" />
+            </Grid>
+            <TextBlock x:Name="ModeNote" Classes="secondary" TextWrapping="Wrap"
+                       Text="Swipe a file past the stop to act on it: left deletes, right adds it to favorites. Hold upload for its menu, or a log line to copy it." />
+            <TextBlock Classes="heading" Text="Log" Margin="0,8,0,0" />
+          </StackPanel>
+          <ItemsControl x:Name="LogList" ItemsSource="{Binding Log}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="local:LogEntry">
+                <Grid Classes="log-entry" ColumnDefinitions="Auto,*,Auto"
+                      ui:Interactions.HoldCommand="{Binding $parent[local:InteractionsDemo].CopyLogEntryCommand}">
+                  <Grid.ContextMenu>
+                    <ContextMenu>
+                      <MenuItem Header="Copy" Click="OnCopyLogEntry" />
+                    </ContextMenu>
+                  </Grid.ContextMenu>
+                  <TextBlock Classes="input" Text="{Binding Input}" />
+                  <TextBlock Grid.Column="1" Text="{Binding Text}" TextTrimming="CharacterEllipsis" />
+                  <TextBlock Grid.Column="2" Classes="secondary" Text="{Binding Timing}"
+                             ToolTip.Tip="From touching down to the request being recognized" />
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </DockPanel>
+      </Border>
+    </Grid>
+  </ThemeVariantScope>
+</UserControl>

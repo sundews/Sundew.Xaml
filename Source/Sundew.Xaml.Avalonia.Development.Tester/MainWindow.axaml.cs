@@ -10,6 +10,7 @@ namespace Sundew.Xaml.Avalonia.Development.Tester;
 using global::Avalonia;
 using global::Avalonia.Controls;
 using global::Avalonia.Markup.Xaml;
+using global::Avalonia.Styling;
 using global::Avalonia.Threading;
 using Sundew.Xaml.Controls.Overlays;
 
@@ -19,6 +20,7 @@ public partial class MainWindow : Window
     private DispatcherTimer? animationTimer;
     private FullWindowDemo? fullWindow;
     private PageStackDemo? pageStackDemo;
+    private Window? interactionsDemo;
 
     public MainWindow()
     {
@@ -38,7 +40,13 @@ public partial class MainWindow : Window
             pageStackButton.Click += (_, _) => this.ShowPageStack();
         }
 
+        if (this.Content is MainView mainView)
+        {
+            mainView.OpenInteractions = this.ShowInteractions;
+        }
+
         this.Closed += (_, _) => this.fullWindow?.Close();
+        this.Closed += (_, _) => this.interactionsDemo?.Close();
         this.Closed += (_, _) => this.pageStackDemo?.Close();
 
         // The overlay is a window of its own, always on top, so it sits over whatever else is being compared.
@@ -93,6 +101,28 @@ public partial class MainWindow : Window
         var demo = new PageStackDemo();
         this.pageStackDemo = demo;
         demo.Closed += (_, _) => this.pageStackDemo = null;
+        demo.Show();
+    }
+
+    private void ShowInteractions()
+    {
+        if (this.interactionsDemo != null)
+        {
+            this.interactionsDemo.Activate();
+            return;
+        }
+
+        var demo = new Window
+        {
+            Title = "Interactions",
+            Width = 1100,
+            Height = 720,
+            MinWidth = 340,
+            RequestedThemeVariant = ThemeVariant.Light,
+            Content = new InteractionsDemo(),
+        };
+        this.interactionsDemo = demo;
+        demo.Closed += (_, _) => this.interactionsDemo = null;
         demo.Show();
     }
 

@@ -1,0 +1,185 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="using:Sundew.Xaml.Avalonia.Development.Tester">
+  <Styles.Resources>
+    <StreamGeometry x:Key="NewIcon">M11,4 H13 V11 H20 V13 H13 V20 H11 V13 H4 V11 H11 Z</StreamGeometry>
+    <StreamGeometry x:Key="UploadIcon">M11,16 V7.8 L7.4,11.4 L6,10 L12,4 L18,10 L16.6,11.4 L13,7.8 V16 Z M5,18 H19 V20 H5 Z</StreamGeometry>
+    <StreamGeometry x:Key="SortIcon">M3,6 H21 V8 H3 Z M3,11 H15 V13 H3 Z M3,16 H9 V18 H3 Z</StreamGeometry>
+    <StreamGeometry x:Key="FilterIcon">M3,5 H21 L14,13 V19 L10,21 V13 Z</StreamGeometry>
+    <StreamGeometry x:Key="ShareIcon">M14,3 H21 V10 H19 V6.4 L11.7,13.7 L10.3,12.3 L17.6,5 H14 Z M5,5 H11 V7 H7 V17 H17 V13 H19 V19 H5 Z</StreamGeometry>
+    <StreamGeometry x:Key="StarIcon">F0 M12,2.5 L14.9,8.6 L21.5,9.3 L16.6,13.8 L18,20.4 L12,17 L6,20.4 L7.4,13.8 L2.5,9.3 L9.1,8.6 Z M12,6.9 L10.4,10.4 L6.6,10.8 L9.4,13.4 L8.6,17.1 L12,15.2 L15.4,17.1 L14.6,13.4 L17.4,10.8 L13.6,10.4 Z</StreamGeometry>
+    <StreamGeometry x:Key="TrashIcon">M9,3 H15 V5 H20 V7 H4 V5 H9 Z M6,8 H18 L17,21 H7 Z M9,10 V19 H11 V10 Z M13,10 V19 H15 V10 Z</StreamGeometry>
+    <StreamGeometry x:Key="MenuIcon">M4,6 H20 V8 H4 Z M4,11 H20 V13 H4 Z M4,16 H20 V18 H4 Z</StreamGeometry>
+    <SolidColorBrush x:Key="AccentTint" Color="#1A0F6CBD" />
+    <SolidColorBrush x:Key="HintBrush" Color="#0F6CBD" />
+  </Styles.Resources>
+
+  <Style Selector="local|InteractionsDemo">
+    <Setter Property="Background" Value="#F7F7F8" />
+  </Style>
+
+  <Style Selector="Border.toolbar">
+    <Setter Property="Padding" Value="8,6" />
+    <Setter Property="Background" Value="White" />
+    <Setter Property="BorderBrush" Value="#E1E1E3" />
+    <Setter Property="BorderThickness" Value="0,0,0,1" />
+  </Style>
+
+  <Style Selector="Button.tool">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Padding" Value="10" />
+    <Setter Property="MinWidth" Value="44" />
+    <Setter Property="MinHeight" Value="44" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+
+  <Style Selector="ListBox.files">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Padding" Value="8" />
+  </Style>
+  <Style Selector="ListBox.files ListBoxItem">
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="Margin" Value="0,0,0,6" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+  </Style>
+  <Style Selector="ListBox.files ListBoxItem:selected /template/ ContentPresenter, ListBox.files ListBoxItem:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+
+  <Style Selector="Panel.row">
+    <Setter Property="ClipToBounds" Value="True" />
+  </Style>
+
+  <Style Selector="Border.swipe-hint">
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="Background" Value="{StaticResource AccentTint}" />
+    <Setter Property="Padding" Value="12,0" />
+  </Style>
+  <Style Selector="Border.swipe-hint PathIcon">
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="Foreground" Value="{StaticResource HintBrush}" />
+  </Style>
+
+  <!-- Where the platform's long press opens the menu, a swipe does not, so nothing behind a row promises it. -->
+  <Style Selector="local|InteractionsDemo.platform-menu Border.swipe-hint PathIcon.menu">
+    <Setter Property="IsVisible" Value="False" />
+  </Style>
+
+  <Style Selector="Border.swipe-hint PathIcon.action">
+    <Setter Property="Margin" Value="20,0" />
+  </Style>
+
+  <!-- Armed: letting go now runs the action, so the row takes its colour. -->
+  <Style Selector="Border.swipe-hint.favorite">
+    <Setter Property="Background" Value="#F2B705" />
+  </Style>
+  <Style Selector="Border.swipe-hint.favorite PathIcon">
+    <Setter Property="Foreground" Value="#1F1F1F" />
+  </Style>
+  <Style Selector="Border.swipe-hint.delete">
+    <Setter Property="Background" Value="#C42B1C" />
+  </Style>
+  <Style Selector="Border.swipe-hint.delete PathIcon">
+    <Setter Property="Foreground" Value="White" />
+  </Style>
+
+  <Style Selector="Border.card">
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="Background" Value="White" />
+    <Setter Property="BorderBrush" Value="#E1E1E3" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Padding" Value="10,8" />
+    <Setter Property="MinHeight" Value="60" />
+  </Style>
+  <!-- Selected, by a tap or a hold. The card is opaque and covers the list's own selection background. -->
+  <Style Selector="ListBox.files ListBoxItem:selected Border.card">
+    <Setter Property="Background" Value="#E8F1FB" />
+    <Setter Property="BorderBrush" Value="{StaticResource HintBrush}" />
+  </Style>
+  <!-- Armed: letting go now opens the menu. -->
+  <Style Selector="Border.card.swipe-armed">
+    <Setter Property="BorderBrush" Value="{StaticResource HintBrush}" />
+    <Setter Property="BorderThickness" Value="2" />
+  </Style>
+
+  <Style Selector="Border.glyph">
+    <Setter Property="Width" Value="40" />
+    <Setter Property="Height" Value="40" />
+    <Setter Property="CornerRadius" Value="6" />
+    <Setter Property="Background" Value="#E8F1FB" />
+    <Setter Property="Margin" Value="0,0,12,0" />
+  </Style>
+  <!-- A child selector: a tooltip is a logical child of its owner, and a descendant selector would style it too. -->
+  <Style Selector="Border.glyph > TextBlock">
+    <Setter Property="HorizontalAlignment" Value="Center" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="Foreground" Value="{StaticResource HintBrush}" />
+  </Style>
+
+  <Style Selector="TextBlock.name">
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector="TextBlock.secondary">
+    <Setter Property="Foreground" Value="#6B6B70" />
+    <Setter Property="FontSize" Value="12" />
+  </Style>
+
+  <Style Selector="Border.log">
+    <Setter Property="Grid.Row" Value="1" />
+    <Setter Property="Grid.Column" Value="1" />
+    <Setter Property="Width" Value="360" />
+    <Setter Property="Padding" Value="16,12" />
+    <Setter Property="Background" Value="White" />
+    <Setter Property="BorderBrush" Value="#E1E1E3" />
+    <Setter Property="BorderThickness" Value="1,0,0,0" />
+  </Style>
+  <!-- On a narrow window, as on a phone, the log goes under the list. -->
+  <Style Selector="local|InteractionsDemo.narrow Border.log">
+    <Setter Property="Grid.Row" Value="2" />
+    <Setter Property="Grid.Column" Value="0" />
+    <Setter Property="Width" Value="NaN" />
+    <Setter Property="Height" Value="240" />
+    <Setter Property="BorderThickness" Value="0,1,0,0" />
+  </Style>
+
+  <Style Selector="local|InteractionsDemo.narrow Slider#ZoomSlider">
+    <Setter Property="IsVisible" Value="False" />
+  </Style>
+
+  <!-- The buttons and a search box do not fit side by side on a phone, so the search box gets a line of its own. -->
+  <Style Selector="local|InteractionsDemo.narrow StackPanel#ToolButtons">
+    <Setter Property="DockPanel.Dock" Value="Top" />
+  </Style>
+  <Style Selector="local|InteractionsDemo.narrow TextBox#SearchBox">
+    <Setter Property="Margin" Value="4,6,4,2" />
+  </Style>
+
+  <Style Selector="TextBlock.heading">
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="FontSize" Value="15" />
+  </Style>
+  <Style Selector="Grid.legend TextBlock">
+    <Setter Property="Margin" Value="0,2,12,2" />
+    <Setter Property="FontSize" Value="13" />
+  </Style>
+  <Style Selector="Grid.legend TextBlock.legend-head">
+    <Setter Property="Foreground" Value="#6B6B70" />
+  </Style>
+  <Style Selector="Grid.log-entry">
+    <Setter Property="Margin" Value="0,3" />
+    <!-- So that a line can be held or swiped anywhere along it, not only on its text. -->
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+  <Style Selector="Grid.log-entry TextBlock">
+    <Setter Property="FontSize" Value="13" />
+  </Style>
+  <Style Selector="Grid.log-entry TextBlock.input">
+    <Setter Property="Width" Value="120" />
+    <Setter Property="Foreground" Value="{StaticResource HintBrush}" />
+  </Style>
+  <Style Selector="Grid.log-entry TextBlock.secondary">
+    <Setter Property="Margin" Value="8,0,0,0" />
+  </Style>
+</Styles>

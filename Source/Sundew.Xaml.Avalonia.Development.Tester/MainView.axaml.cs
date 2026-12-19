@@ -7,6 +7,7 @@
 
 namespace Sundew.Xaml.Avalonia.Development.Tester;
 
+using global::Avalonia;
 using global::Avalonia.Controls;
 using Sundew.Xaml.Development;
 using global::Avalonia.Markup.Xaml;
@@ -23,6 +24,13 @@ public partial class MainView : UserControl
         this.OverlayToggle = this.FindControl<CheckBox>("SubtitleOverlayToggle");
         this.FullWindowOpener = this.FindControl<Button>("FullWindowButton");
         this.PageStackOpener = this.FindControl<Button>("PageStackButton");
+        this.OpenInteractions = this.ShowInteractionsInPlace;
+        var interactionsButton = this.FindControl<Button>("InteractionsButton");
+        if (interactionsButton != null)
+        {
+            interactionsButton.Click += (_, _) => this.OpenInteractions();
+        }
+
         var runtimeLabel = this.FindControl<TextBlock>("RuntimeLabel");
         if (runtimeLabel != null)
         {
@@ -49,6 +57,12 @@ public partial class MainView : UserControl
     /// Gets the button that opens the page stack demo, which is a window of its own.
     /// </summary>
     internal Button? PageStackOpener { get; }
+
+    /// <summary>
+    /// Gets or sets what the interactions button does: shows the demo in place of the examples, which a head with
+    /// windows replaces with a window of its own.
+    /// </summary>
+    internal Action OpenInteractions { get; set; }
 
     /// <summary>
     /// Gets how this head is running. NativeAOT is the one case where the runtime cannot compile code as it goes, which
@@ -78,6 +92,21 @@ public partial class MainView : UserControl
 
             return typeof(object).Assembly.Location.Length == 0 ? "Native AOT" : "JIT";
         }
+    }
+
+    /// <summary>
+    /// Shows the interactions demo where the examples were, with a way back, for a head that has a single view.
+    /// </summary>
+    private void ShowInteractionsInPlace()
+    {
+        var examples = this.Content;
+        var back = new Button { Content = "Back", Margin = new Thickness(4), Padding = new Thickness(8, 2) };
+        DockPanel.SetDock(back, Dock.Top);
+        var page = new DockPanel();
+        page.Children.Add(back);
+        page.Children.Add(new InteractionsDemo());
+        back.Click += (_, _) => this.Content = examples;
+        this.Content = page;
     }
 
     private void InitializeComponent()

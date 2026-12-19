@@ -53,10 +53,14 @@
             <Button x:Name="FullWindowButton" Grid.Column="4" Content="Full window" VerticalAlignment="Center" Margin="8,0,4,0" Padding="8,2" IsVisible="False"/>
             <!-- A window of its own too: a page stack needs a bounded height to scroll in. -->
             <Button x:Name="PageStackButton" Grid.Column="5" Content="Page stack" VerticalAlignment="Center" Margin="4,0,4,0" Padding="8,2" IsVisible="False"/>
+            <!-- On every head, since touch is what it is for: a window of its own where there are windows, and in
+                 place of the examples where there is a single view. -->
+            <Button x:Name="InteractionsButton" Grid.Column="6" Content="Interactions" VerticalAlignment="Center" Margin="4,0,4,0" Padding="8,2"/>
             <Grid.ColumnDefinitions>
               <ColumnDefinition Width="Auto"/>
               <ColumnDefinition />
               <ColumnDefinition Width="50"/>
+              <ColumnDefinition Width="Auto"/>
               <ColumnDefinition Width="Auto"/>
               <ColumnDefinition Width="Auto"/>
               <ColumnDefinition Width="Auto"/>
