@@ -133,6 +133,14 @@ public sealed class TesterFixture : IDisposable
         return new Rect(toolTip.TranslatePoint(default, this.Window)!.Value, toolTip.Bounds.Size);
     }
 
+    public void Click(Point point)
+    {
+        this.Window.MouseMove(point, RawInputModifiers.None);
+        this.Window.MouseDown(point, MouseButton.Left, RawInputModifiers.None);
+        this.Window.MouseUp(point, MouseButton.Left, RawInputModifiers.None);
+        Dispatcher.UIThread.RunJobs();
+    }
+
     public void RightClick(Point point)
     {
         this.Window.MouseMove(point, RawInputModifiers.None);

@@ -12,6 +12,9 @@
     long swipe, delete to the left and favorite to the right, which a short swipe leaves to the menu. In the unified mode a
     few elements keep the hold for an action of their own instead of a tooltip: the upload button opens its menu, whose
     items say what it uploads, and a line of the log is copied, as a message is in a chat app.
+    A tap selects one file. Several are selected without a long press, which has the tooltip in the unified mode and the
+    menu in the platform mode: a tap on a file's icon, as on a sender's picture in a mail app, or Select in its menu starts
+    selecting, and from then on a tap adds or removes a file, until none is left or Escape is pressed.
   -->
   <!--
     The demo's own look, kept with it rather than in the application, so that it is the same whether it opens as a window
@@ -93,6 +96,7 @@
                 <Border.ContextMenu>
                   <ContextMenu>
                     <MenuItem Header="Open" Click="OnFileCommand" />
+                    <MenuItem Header="Select" Click="OnFileCommand" />
                     <MenuItem Header="Rename" Click="OnFileCommand" />
                     <MenuItem Header="Duplicate" Click="OnFileCommand" />
                     <MenuItem Header="Share…" Click="OnFileCommand" />
@@ -102,8 +106,12 @@
                   </ContextMenu>
                 </Border.ContextMenu>
                 <Grid ColumnDefinitions="Auto,*,Auto">
+                  <!-- Tapped, the icon selects the file along with any others, as a sender's picture does in a mail app. -->
                   <Border Classes="glyph" ToolTip.Tip="{Binding KindToolTip}">
-                    <TextBlock Text="{Binding Glyph}" />
+                    <Panel>
+                      <TextBlock Text="{Binding Glyph}" />
+                      <PathIcon Classes="check" Data="{StaticResource CheckIcon}" />
+                    </Panel>
                   </Border>
                   <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
                     <TextBlock Classes="name" Text="{Binding Name}" />
@@ -146,7 +154,7 @@
               <TextBlock Grid.Row="3" Grid.Column="2" Text="Focus" />
             </Grid>
             <TextBlock x:Name="ModeNote" Classes="secondary" TextWrapping="Wrap"
-                       Text="Swipe a file past the stop to act on it: left deletes, right adds it to favorites. Hold upload for its menu, or a log line to copy it." />
+                       Text="Swipe a file past the stop to act on it: left deletes, right adds it to favorites. Hold upload for its menu, or a log line to copy it. Tap a file's icon to select several." />
             <TextBlock Classes="heading" Text="Log" Margin="0,8,0,0" />
           </StackPanel>
           <ItemsControl x:Name="LogList" ItemsSource="{Binding Log}">

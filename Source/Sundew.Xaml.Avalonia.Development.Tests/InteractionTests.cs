@@ -877,4 +877,211 @@ public class InteractionTests
         ToolTip.GetIsOpen(fixture.Named<Button>("SortButton")).Should().BeTrue();
         return Task.CompletedTask;
     });
+
+    [Test]
+    public Task Tap_When_OnAFileIcon_Then_TheFileShouldBeSelectedAlongWithTheOthers() => Headless.Run(() =>
+    {
+        using var fixture = TesterFixture.Show();
+        fixture.Tap(fixture.CenterOf(fixture.Card(1)));
+
+        fixture.Tap(fixture.CenterOf(fixture.Glyph(3)));
+
+        SelectedNames(fixture).Should().Equal("Board meeting notes.docx", "Logo final final.svg");
+        fixture.View.IsSelecting.Should().BeTrue();
+        IsChecked(fixture.Glyph(3)).Should().BeTrue("a selected file's icon turns into a check while several are selected");
+        IsChecked(fixture.Glyph(0)).Should().BeFalse();
+        var entry = fixture.ViewModel.Log[0];
+        (entry.Input, entry.Text).Should().Be(("Touch · tap", "Select: Logo final final.svg"));
+        return Task.CompletedTask;
+    });
+
+    [Test]
+    public Task Tap_When_SelectingSeveral_Then_ARowShouldBeAddedOrRemovedUntilNoneIsLeft() => Headless.Run(() =>
+    {
+        using var fixture = TesterFixture.Show();
+        fixture.Tap(fixture.CenterOf(fixture.Glyph(0)));
+
+        fixture.Tap(fixture.CenterOf(fixture.Card(2)));
+        SelectedNames(fixture).Should().Equal("Budget 2027.xlsx", "Launch plan.pptx");
+
+        fixture.Tap(fixture.CenterOf(fixture.Card(2)));
+        SelectedNames(fixture).Should().Equal("Budget 2027.xlsx");
+
+        fixture.Tap(fixture.CenterOf(fixture.Glyph(0)));
+        SelectedNames(fixture).Should().BeEmpty();
+        fixture.View.IsSelecting.Should().BeFalse("selecting several ends with the last file let go");
+        IsChecked(fixture.Glyph(0)).Should().BeFalse();
+
+        fixture.Tap(fixture.CenterOf(fixture.Card(1)));
+        fixture.Tap(fixture.CenterOf(fixture.Card(2)));
+        SelectedNames(fixture).Should().Equal(["Launch plan.pptx"], "a tap selects one file again");
+        return Task.CompletedTask;
+    });
+
+    [Test]
+    public Task Select_When_ChosenInTheMenuOfASwipedFile_Then_SeveralShouldBeSelectable() => Headless.Run(async () =>
+    {
+        using var fixture = TesterFixture.Show();
+        var card = fixture.Card(1);
+        fixture.Swipe(fixture.CenterOf(card), new Vector(70, 0));
+        var select = fixture.Window.GetVisualDescendants().OfType<MenuItem>().Single(x => x.IsEffectivelyVisible && Equals(x.Header, "Select"));
+
+        fixture.Tap(fixture.CenterOf(select));
+        await TesterFixture.Wait(TimeSpan.FromMilliseconds(100));
+        fixture.Tap(fixture.CenterOf(fixture.Card(4)));
+
+        card.ContextMenu!.IsOpen.Should().BeFalse();
+        SelectedNames(fixture).Should().Equal("Board meeting notes.docx", "Customer interviews.md");
+        fixture.View.IsSelecting.Should().BeTrue();
+    });
+
+    [Test]
+    public Task Hold_When_OnAFileIcon_Then_ItsTooltipShouldShowAndNothingShouldBeSelected() => Headless.Run(async () =>
+    {
+        using var fixture = TesterFixture.Show(options: Quick);
+        var glyph = fixture.Glyph(2);
+
+        await fixture.Hold(fixture.CenterOf(glyph), TimeSpan.FromMilliseconds(250));
+
+        ToolTip.GetIsOpen(glyph).Should().BeTrue();
+        SelectedNames(fixture).Should().BeEmpty("a hold explains; only a tap selects");
+        fixture.View.IsSelecting.Should().BeFalse();
+    });
+
+    [Test]
+    public Task Hold_When_OnAFileIconAndTheModeIsPlatform_Then_TheMenuShouldOpenAndNothingShouldBeSelected() => Headless.Run(async () =>
+    {
+        using var fixture = TesterFixture.Show(options: Quick);
+        Interactions.SetMode(fixture.View, InteractionMode.Platform);
+        var card = fixture.Card(2);
+
+        await fixture.Hold(fixture.CenterOf(fixture.Glyph(2)), TimeSpan.FromMilliseconds(450));
+
+        card.ContextMenu!.IsOpen.Should().BeTrue();
+        SelectedNames(fixture).Should().BeEmpty();
+        fixture.View.IsSelecting.Should().BeFalse();
+        card.ContextMenu.Close();
+    });
+
+    [Test]
+    public Task Swipe_When_StartedOnAFileIcon_Then_TheMenuShouldOpenAndNothingShouldBeSelected() => Headless.Run(() =>
+    {
+        using var fixture = TesterFixture.Show();
+        var card = fixture.Card(3);
+
+        fixture.Swipe(fixture.CenterOf(fixture.Glyph(3)), new Vector(70, 0));
+
+        card.ContextMenu!.IsOpen.Should().BeTrue();
+        SelectedNames(fixture).Should().BeEmpty();
+        fixture.View.IsSelecting.Should().BeFalse();
+        card.ContextMenu.Close();
+        return Task.CompletedTask;
+    });
+
+    [Test]
+    public Task Click_When_OnAFileIcon_Then_TheMouseShouldSelectSeveralTheSameWay() => Headless.Run(() =>
+    {
+        using var fixture = TesterFixture.Show();
+        fixture.Click(fixture.CenterOf(fixture.Card(0)));
+
+        fixture.Click(fixture.CenterOf(fixture.Glyph(2)));
+        fixture.Click(fixture.CenterOf(fixture.Card(5)));
+
+        SelectedNames(fixture).Should().Equal("Budget 2027.xlsx", "Launch plan.pptx", "Invoice 1043.pdf");
+        fixture.ViewModel.Log.Select(x => x.Input).Should().Contain("Mouse · click");
+        return Task.CompletedTask;
+    });
+
+    [Test]
+    public Task Escape_When_SelectingWasStartedByAnIcon_Then_TheSelectionShouldBeCleared() => Headless.Run(() =>
+    {
+        using var fixture = TesterFixture.Show();
+        fixture.Tap(fixture.CenterOf(fixture.Glyph(0)));
+
+        Press(fixture, PhysicalKey.Escape);
+
+        SelectedNames(fixture).Should().BeEmpty();
+        fixture.View.IsSelecting.Should().BeFalse();
+        return Task.CompletedTask;
+    });
+
+    [Test]
+    public Task Escape_When_SelectingWasStartedFromTheMenu_Then_TheSelectionShouldBeCleared() => Headless.Run(async () =>
+    {
+        using var fixture = TesterFixture.Show();
+        fixture.Swipe(fixture.CenterOf(fixture.Card(1)), new Vector(70, 0));
+        var select = fixture.Window.GetVisualDescendants().OfType<MenuItem>().Single(x => x.IsEffectivelyVisible && Equals(x.Header, "Select"));
+        fixture.Tap(fixture.CenterOf(select));
+        await TesterFixture.Wait(TimeSpan.FromMilliseconds(100));
+
+        Press(fixture, PhysicalKey.Escape);
+
+        SelectedNames(fixture).Should().BeEmpty();
+        fixture.View.IsSelecting.Should().BeFalse();
+    });
+
+    [Test]
+    public Task Escape_When_PressedInTheSearchBoxWhileSelecting_Then_TheSelectionShouldBeKept() => Headless.Run(() =>
+    {
+        using var fixture = TesterFixture.Show();
+        fixture.Tap(fixture.CenterOf(fixture.Glyph(0)));
+        var search = fixture.Named<TextBox>("SearchBox");
+        search.Focus();
+
+        Press(fixture, PhysicalKey.Escape);
+
+        SelectedNames(fixture).Should().Equal("Budget 2027.xlsx");
+        fixture.View.IsSelecting.Should().BeTrue();
+        return Task.CompletedTask;
+    });
+
+    [Test]
+    public Task Arrows_When_SelectingSeveral_Then_TheyShouldMoveWithoutSelectingAndSpaceShouldAdd() => Headless.Run(() =>
+    {
+        using var fixture = TesterFixture.Show();
+        fixture.Tap(fixture.CenterOf(fixture.Glyph(0)));
+
+        Press(fixture, PhysicalKey.ArrowDown);
+        Press(fixture, PhysicalKey.ArrowDown);
+        SelectedNames(fixture).Should().Equal(["Budget 2027.xlsx"], "moving between files leaves the selection as it is");
+
+        Press(fixture, PhysicalKey.Space);
+        SelectedNames(fixture).Should().Equal("Budget 2027.xlsx", "Launch plan.pptx");
+        return Task.CompletedTask;
+    });
+
+    [Test]
+    public Task Hold_When_SelectingAndTheModeIsPlatform_Then_TheMenuShouldOpenAndTheSelectionShouldBeKept() => Headless.Run(async () =>
+    {
+        using var fixture = TesterFixture.Show(options: Quick);
+        Interactions.SetMode(fixture.View, InteractionMode.Platform);
+        fixture.Tap(fixture.CenterOf(fixture.Glyph(0)));
+
+        await fixture.Hold(fixture.CenterOf(fixture.Card(2)), TimeSpan.FromMilliseconds(450));
+        fixture.Card(2).ContextMenu!.IsOpen.Should().BeTrue();
+        SelectedNames(fixture).Should().Equal(["Budget 2027.xlsx"], "the long press asked for the menu, not to add the file");
+        fixture.Card(2).ContextMenu!.Close();
+
+        await fixture.Hold(fixture.CenterOf(fixture.Card(0)), TimeSpan.FromMilliseconds(450));
+        fixture.Card(0).ContextMenu!.IsOpen.Should().BeTrue();
+        SelectedNames(fixture).Should().Equal(["Budget 2027.xlsx"], "nor to remove the file the menu is for");
+        fixture.View.IsSelecting.Should().BeTrue();
+        fixture.Card(0).ContextMenu!.Close();
+
+        fixture.Tap(fixture.CenterOf(fixture.Card(3)));
+        SelectedNames(fixture).Should().Equal(["Budget 2027.xlsx", "Logo final final.svg"], "a tap after the menu still adds");
+    });
+
+    private static void Press(TesterFixture fixture, PhysicalKey key)
+    {
+        fixture.Window.KeyPressQwerty(key, RawInputModifiers.None);
+        fixture.Window.KeyReleaseQwerty(key, RawInputModifiers.None);
+        Dispatcher.UIThread.RunJobs();
+    }
+
+    private static string[] SelectedNames(TesterFixture fixture)
+        => fixture.ViewModel.Selection.SelectedIndexes.Order().Select(x => fixture.ViewModel.Files[x].Name).ToArray();
+
+    private static bool IsChecked(Border glyph)
+        => glyph.GetVisualDescendants().OfType<PathIcon>().Single(x => x.Classes.Contains("check")).IsEffectivelyVisible;
 }

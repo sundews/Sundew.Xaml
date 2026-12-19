@@ -87,6 +87,17 @@ public class Screenshots
             Save(fixture, "text-box-hold-tooltip.png");
             fixture.TouchUp(pointer, at);
             Hide(marker);
+            search.Text = string.Empty;
+
+            // Selecting several: a tap on an icon starts it, and then each tap adds a file.
+            fixture.Tap(fixture.CenterOf(fixture.Glyph(0)));
+            fixture.Tap(fixture.CenterOf(fixture.Card(2)));
+            at = fixture.CenterOf(fixture.Card(4));
+            fixture.Tap(at);
+            Place(marker, at);
+            Save(fixture, "select-several.png");
+            fixture.ViewModel.Selection.Clear();
+            Hide(marker);
         }
 
         // The menu a text box opens when a selection handle is let go: where Avalonia places it, and where the unified mode does.
