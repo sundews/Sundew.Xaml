@@ -82,7 +82,7 @@ jobs:
       if: ${{ steps.stage-build.outputs.stage == 'production' && steps.stage-build.outputs.buildPromotion != 'promoted' }}
       run: git push --delete ${{ env.repository }} ${{ github.ref }}
     - name: Restore
-      run: dotnet restore ${{ env.solutionPath }} --verbosity normal -p:SundewUnoAllHeads=false -p:SundewAvaloniaAllHeads=false -p:SundewMauiAllHeads=false -s ${{ env.source }}${{ steps.stage-build.outputs.dev-package-source-if-set }}
+      run: dotnet restore ${{ env.solutionPath }} --verbosity normal -p:Configuration=${{ steps.stage-build.outputs.buildConfiguration }} -p:SundewUnoAllHeads=false -p:SundewAvaloniaAllHeads=false -p:SundewMauiAllHeads=false -s ${{ env.source }}${{ steps.stage-build.outputs.dev-package-source-if-set }}
     # Uno.Resizetizer bundles SkiaSharp 2.88 while Uno 7 draws with SkiaSharp 4, and a native library is loaded
     # once per process, so whichever of the two gets there first leaves the other rejecting it. Generating the
     # images in an invocation of their own gives Resizetizer the process to itself, and the stamp file it writes
