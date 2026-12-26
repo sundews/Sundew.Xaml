@@ -1,0 +1,9 @@
+<Solution>
+  <!-- The packages that the version analysis of the build compares: all but Sundew.Xaml.Controls.Maui and Sundew.Xaml.Controls.WinUI, see .github/workflows/dotnet.yml. -->
+  <Project Path="Sundew.Xaml.Controls.Avalonia/Sundew.Xaml.Controls.Avalonia.csproj" />
+  <Project Path="Sundew.Xaml.Controls.Primitives/Sundew.Xaml.Controls.Primitives.csproj" />
+  <Project Path="Sundew.Xaml.Controls.Wpf/Sundew.Xaml.Controls.Wpf.csproj" />
+  <Project Path="Sundew.Xaml.Interactions.Avalonia/Sundew.Xaml.Interactions.Avalonia.csproj" />
+  <Project Path="Sundew.Xaml.Interactions.Primitives/Sundew.Xaml.Interactions.Primitives.csproj" />
+  <Project Path="Sundew.Xaml.Theming.Wpf/Sundew.Xaml.Theming.Wpf.csproj" />
+</Solution>
