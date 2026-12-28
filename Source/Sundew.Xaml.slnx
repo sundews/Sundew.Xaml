@@ -31,6 +31,8 @@
     </Project>
     <Project Path="Sundew.Xaml.Wpf.Development.Tester/Sundew.Xaml.Wpf.Development.Tester.csproj" />
   </Folder>
+  <Project Path="Sundew.Navigation.Tests/Sundew.Navigation.Tests.csproj" />
+  <Project Path="Sundew.Navigation/Sundew.Navigation.csproj" />
   <Project Path="Sundew.Xaml.Avalonia.Development.Tests/Sundew.Xaml.Avalonia.Development.Tests.csproj" />
   <Project Path="Sundew.Xaml.Controls.Avalonia/Sundew.Xaml.Controls.Avalonia.csproj" />
   <Project Path="Sundew.Xaml.Controls.Maui/Sundew.Xaml.Controls.Maui.csproj" />
