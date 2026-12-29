@@ -16,6 +16,8 @@ using Sundew.Base.Identification;
 /// </summary>
 internal abstract record Route(Id Name, Type ViewModelType, Type? ParametersType, RouteCaching Caching)
 {
+    public abstract bool HasFactory { get; }
+
     public abstract object Create(Id id, INavigationScope scope, IServiceProvider services);
 
     public abstract void Release(object viewModel);

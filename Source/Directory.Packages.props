@@ -23,6 +23,9 @@
     <PackageVersion Include="Uno.WinUI.Graphics2DSK" Version="7.0.65" />
     <PackageVersion Include="SkiaSharp.Views.Maui.Controls" Version="4.157.0" />
     <PackageVersion Include="Microsoft.Extensions.Logging.Debug" Version="11.0.0" />
+    <PackageVersion Include="Microsoft.CodeAnalysis.Analyzers" Version="4.14.0" />
+    <!-- For generators and analyzers: the compiler version they need, so a newer one here locks out older tools. -->
+    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="4.14.0" />
     <PackageVersion Include="Microsoft.CodeAnalysis.NetAnalyzers" Version="11.0.100" />
     <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
     <PackageVersion Include="Microsoft.SourceLink.GitHub" Version="11.0.100" />

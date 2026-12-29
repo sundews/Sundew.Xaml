@@ -64,6 +64,15 @@ public sealed class NavigationPage
 
     internal bool IsAwaitingResult => this.navigators.Any(x => x.IsAwaitingResult);
 
+    /// <summary>
+    /// Creates the view that was added for the view model. The host sets its data context and keeps it in <see cref="View"/>.
+    /// </summary>
+    /// <returns>The view, or <c>null</c> if none was added, so the host can use a data template instead.</returns>
+    public object? CreateView()
+    {
+        return this.session.Views.TryGetValue(this.entry.Route.ViewModelType, out var factory) ? factory(this.session.Services) : null;
+    }
+
     internal static NavigationPage Create(NavigationSession session, Navigator navigator, HistoryEntry entry, out Exception? stateError)
     {
         stateError = null;

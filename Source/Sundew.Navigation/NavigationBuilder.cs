@@ -21,6 +21,7 @@ public sealed class NavigationBuilder
     private readonly IServiceProvider services;
     private readonly Dictionary<string, Route> routes = new(StringComparer.Ordinal);
     private readonly Dictionary<Type, Func<Route, Route>> factories = new();
+    private readonly Dictionary<Type, Func<IServiceProvider, object>> views = new();
     private INavigationStore? store;
     private IDialogPresenter? dialogPresenter;
     private int cacheCapacity = PageCache.PlatformDefault;
@@ -46,13 +47,13 @@ public sealed class NavigationBuilder
     /// </summary>
     /// <typeparam name="TViewModel">The type of the view model.</typeparam>
     /// <param name="name">The name, such as <c>orders</c> or <c>orders/archive</c>. It is part of saved sessions and links, so it should not change.</param>
-    /// <param name="factory">Creates the view model.</param>
+    /// <param name="factory">Creates the view model, or <c>null</c> if <see cref="UseFactory{TViewModel}"/> is called as well.</param>
     /// <param name="caching">Whether the page is cached.</param>
     /// <param name="release">Called when the view model is not needed any more. By default a view model that is <see cref="IDisposable"/> is disposed.</param>
     /// <returns>The builder.</returns>
     public NavigationBuilder AddRoute<TViewModel>(
         string name,
-        Func<INavigationScope, IServiceProvider, TViewModel> factory,
+        Func<INavigationScope, IServiceProvider, TViewModel>? factory,
         RouteCaching caching = RouteCaching.Default,
         Action<TViewModel>? release = null)
         where TViewModel : IRoutable
@@ -67,20 +68,22 @@ public sealed class NavigationBuilder
     /// <typeparam name="TParameters">The type of the parameters.</typeparam>
     /// <param name="name">The name, such as <c>order</c>. It is part of saved sessions and links, so it should not change.</param>
     /// <param name="defaultParameters">The parameters to use for what a link leaves out.</param>
-    /// <param name="factory">Creates the view model.</param>
+    /// <param name="factory">Creates the view model, or <c>null</c> if <see cref="UseFactory{TViewModel,TParameters}"/> is called as well.</param>
     /// <param name="caching">Whether the page is cached.</param>
     /// <param name="release">Called when the view model is not needed any more. By default a view model that is <see cref="IDisposable"/> is disposed.</param>
+    /// <param name="requiredParameters">The names of the parameters a link cannot leave out. Without one of them the result is <see cref="NavigationResult.InvalidParameters"/>.</param>
     /// <returns>The builder.</returns>
     public NavigationBuilder AddRoute<TViewModel, TParameters>(
         string name,
         TParameters defaultParameters,
-        Func<TParameters, INavigationScope, IServiceProvider, TViewModel> factory,
+        Func<TParameters, INavigationScope, IServiceProvider, TViewModel>? factory,
         RouteCaching caching = RouteCaching.Default,
-        Action<TViewModel>? release = null)
+        Action<TViewModel>? release = null,
+        IReadOnlyList<string>? requiredParameters = null)
         where TViewModel : IRoutable<TParameters>
         where TParameters : IValueIdentifiable<TParameters>
     {
-        return this.AddRoute(new Route<TViewModel, TParameters>(ParseName(name), defaultParameters, caching, factory, release));
+        return this.AddRoute(new Route<TViewModel, TParameters>(ParseName(name), defaultParameters, requiredParameters ?? [], caching, factory, release));
     }
 
     /// <summary>
@@ -112,6 +115,19 @@ public sealed class NavigationBuilder
         this.factories[typeof(TViewModel)] = route => route is Route<TViewModel, TParameters> typedRoute
             ? typedRoute with { Factory = (parameters, scope, _) => factory(parameters, scope) }
             : throw new InvalidOperationException($"The route {route.Name} does not take parameters of the type {typeof(TParameters)}.");
+        return this;
+    }
+
+    /// <summary>
+    /// Adds the view of a view model, which <see cref="NavigationPage.CreateView"/> creates. The last one added for a view model is used.
+    /// </summary>
+    /// <typeparam name="TViewModel">The type of the view model.</typeparam>
+    /// <param name="factory">Creates the view.</param>
+    /// <returns>The builder.</returns>
+    public NavigationBuilder AddView<TViewModel>(Func<IServiceProvider, object> factory)
+        where TViewModel : IRoutable
+    {
+        this.views[typeof(TViewModel)] = factory;
         return this;
     }
 
@@ -168,7 +184,15 @@ public sealed class NavigationBuilder
                 : throw new InvalidOperationException($"There is a factory for {viewModelType}, but no route.");
         }
 
-        return new NavigationSession(this.services, new RouteTable(finalRoutes.Values), this.cacheCapacity, this.store, this.dialogPresenter);
+        foreach (var route in finalRoutes.Values)
+        {
+            if (!route.HasFactory)
+            {
+                throw new InvalidOperationException($"The route {route.Name} has no factory, so {nameof(this.UseFactory)} has to be called for {route.ViewModelType}.");
+            }
+        }
+
+        return new NavigationSession(this.services, new RouteTable(finalRoutes.Values), this.views, this.cacheCapacity, this.store, this.dialogPresenter);
     }
 
     private static Id ParseName(string name)

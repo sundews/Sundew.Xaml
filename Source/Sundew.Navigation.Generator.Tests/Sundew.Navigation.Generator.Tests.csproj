@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <RootNamespace>Sundew.Navigation.Generator.Tests</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Sundew.Navigation\Sundew.Navigation.csproj" />
+    <!-- Runs on this project, as it does for an app, and is called by the tests that compile code of their own. -->
+    <ProjectReference Include="..\Sundew.Navigation.Generator\Sundew.Navigation.Generator.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="true" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="..\Sundew.Navigation.Tests\App\MemoryStore.cs" Link="App\MemoryStore.cs" />
+    <EmbeddedResource Include="Snapshots\*.txt" LogicalName="%(Filename)" WithCulture="false" />
+  </ItemGroup>
+</Project>

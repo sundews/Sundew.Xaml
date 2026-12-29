@@ -27,10 +27,11 @@ public sealed class NavigationSession : INotifyPropertyChanged, IDisposable
     private readonly Queue<Func<ValueTask>> presenterActions = new();
     private uint lastKey;
 
-    internal NavigationSession(IServiceProvider services, RouteTable routes, int cacheCapacity, INavigationStore? store, IDialogPresenter? dialogPresenter)
+    internal NavigationSession(IServiceProvider services, RouteTable routes, IReadOnlyDictionary<Type, Func<IServiceProvider, object>> views, int cacheCapacity, INavigationStore? store, IDialogPresenter? dialogPresenter)
     {
         this.Services = services;
         this.Routes = routes;
+        this.Views = views;
         this.CacheCapacity = cacheCapacity;
         this.store = store;
         this.DialogPresenter = dialogPresenter;
@@ -53,6 +54,8 @@ public sealed class NavigationSession : INotifyPropertyChanged, IDisposable
     internal IServiceProvider Services { get; }
 
     internal RouteTable Routes { get; }
+
+    internal IReadOnlyDictionary<Type, Func<IServiceProvider, object>> Views { get; }
 
     internal int CacheCapacity { get; }
 

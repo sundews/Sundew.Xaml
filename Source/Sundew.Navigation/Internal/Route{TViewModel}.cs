@@ -10,13 +10,15 @@ namespace Sundew.Navigation.Internal;
 using System;
 using Sundew.Base.Identification;
 
-internal sealed record Route<TViewModel>(Id Name, RouteCaching Caching, Func<INavigationScope, IServiceProvider, TViewModel> Factory, Action<TViewModel>? Releaser)
+internal sealed record Route<TViewModel>(Id Name, RouteCaching Caching, Func<INavigationScope, IServiceProvider, TViewModel>? Factory, Action<TViewModel>? Releaser)
     : Route(Name, typeof(TViewModel), null, Caching)
     where TViewModel : IRoutable
 {
+    public override bool HasFactory => this.Factory != null;
+
     public override object Create(Id id, INavigationScope scope, IServiceProvider services)
     {
-        return this.Factory(scope, services);
+        return this.Factory!(scope, services);
     }
 
     public override void Release(object viewModel)

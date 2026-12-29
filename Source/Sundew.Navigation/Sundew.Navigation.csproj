@@ -6,6 +6,7 @@
 - INavigator - Navigates between view models with routes, parameters and results, and keeps a back and a forward stack.
 - IStateContributor - Lets a view model and what it owns keep their state in the history, so a page can be created again.
 - PageCache - Keeps recent pages. The capacity can change at run time, and the API is the same with and without a cache.
+- RouteAttribute, RouteParametersAttribute and PersistAttribute - Let the included source generator write routes, parameters and state, without reflection.
 - NavigationSession - Saves the history of all navigators and restores it after the app was closed.
     </Description>
   </PropertyGroup>
@@ -13,4 +14,14 @@
     <PackageReference Include="Sundew.Base.Identification" />
     <PackageReference Include="Sundew.DiscriminatedUnions" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- Built first and packed into this package as an analyzer; not run on this project and not a package dependency. -->
+    <ProjectReference Include="..\Sundew.Navigation.Generator\Sundew.Navigation.Generator.csproj" ReferenceOutputAssembly="false" PrivateAssets="all" />
+  </ItemGroup>
+  <Target Name="PackGeneratorAssembly" BeforeTargets="_GetPackageFiles">
+    <ItemGroup>
+      <!-- Pack runs in the outer build, where the reference is not resolved, so the path is spelled out: it follows OutputPath in Directory.Build.props. -->
+      <None Include="..\Sundew.Navigation.Generator\bin\$(Configuration)\netstandard2.0\Sundew.Navigation.Generator.dll" Pack="true" PackagePath="analyzers/dotnet/cs" Visible="false" />
+    </ItemGroup>
+  </Target>
 </Project>
