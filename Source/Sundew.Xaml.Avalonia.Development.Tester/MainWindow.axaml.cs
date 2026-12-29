@@ -12,6 +12,7 @@ using global::Avalonia.Controls;
 using global::Avalonia.Markup.Xaml;
 using global::Avalonia.Styling;
 using global::Avalonia.Threading;
+using Sundew.Xaml.Avalonia.Development.Tester.Navigation;
 using Sundew.Xaml.Controls.Overlays;
 
 public partial class MainWindow : Window
@@ -21,6 +22,7 @@ public partial class MainWindow : Window
     private FullWindowDemo? fullWindow;
     private PageStackDemo? pageStackDemo;
     private Window? interactionsDemo;
+    private Window? navigationDemo;
 
     public MainWindow()
     {
@@ -43,10 +45,12 @@ public partial class MainWindow : Window
         if (this.Content is MainView mainView)
         {
             mainView.OpenInteractions = this.ShowInteractions;
+            mainView.OpenNavigation = this.ShowNavigation;
         }
 
         this.Closed += (_, _) => this.fullWindow?.Close();
         this.Closed += (_, _) => this.interactionsDemo?.Close();
+        this.Closed += (_, _) => this.navigationDemo?.Close();
         this.Closed += (_, _) => this.pageStackDemo?.Close();
 
         // The overlay is a window of its own, always on top, so it sits over whatever else is being compared.
@@ -123,6 +127,20 @@ public partial class MainWindow : Window
         };
         this.interactionsDemo = demo;
         demo.Closed += (_, _) => this.interactionsDemo = null;
+        demo.Show();
+    }
+
+    private void ShowNavigation()
+    {
+        if (this.navigationDemo != null)
+        {
+            this.navigationDemo.Activate();
+            return;
+        }
+
+        var demo = new Window { Title = "Navigation", Width = 560, Height = 720, MinWidth = 340, Content = new NavigationDemo() };
+        this.navigationDemo = demo;
+        demo.Closed += (_, _) => this.navigationDemo = null;
         demo.Show();
     }
 

@@ -20,7 +20,6 @@ using Sundew.Base.Identification;
 /// </summary>
 internal sealed class Navigator : INavigator
 {
-    private readonly NavigationSession session;
     private readonly NavigationDialog? dialog;
     private readonly List<HistoryEntry> history = new();
     private NavigatorSnapshot? saved;
@@ -31,7 +30,7 @@ internal sealed class Navigator : INavigator
 
     public Navigator(NavigationSession session, string name, int cacheCapacity, NavigationDialog? dialog, NavigatorSnapshot? saved, bool isActive = false)
     {
-        this.session = session;
+        this.Session = session;
         this.Name = name;
         this.dialog = dialog;
         this.saved = saved;
@@ -46,6 +45,8 @@ internal sealed class Navigator : INavigator
     public event EventHandler<NavigatedEventArgs>? Navigated;
 
     public string Name { get; }
+
+    public NavigationSession Session { get; }
 
     public NavigationEntry? Current => this.CurrentEntry?.Entry;
 
@@ -68,7 +69,7 @@ internal sealed class Navigator : INavigator
             {
                 field = value;
                 this.OnPropertyChanged(nameof(this.HandlesBack));
-                this.session.NotifyChanged();
+                this.Session.NotifyChanged();
             }
         }
     } = true;
@@ -82,7 +83,7 @@ internal sealed class Navigator : INavigator
     public ValueTask<NavigationResult> NavigateAsync<TViewModel>(NavigationOptions options = default, CancellationToken cancellationToken = default)
         where TViewModel : IRoutable
     {
-        var route = this.session.Routes.Get(typeof(TViewModel), null);
+        var route = this.Session.Routes.Get(typeof(TViewModel), null);
         return this.GoToAsync(NavigationStep.ToNew(route.CreateId(null), route, options), cancellationToken);
     }
 
@@ -99,7 +100,7 @@ internal sealed class Navigator : INavigator
         var steps = new List<NavigationStep>();
         foreach (var id in route.Path)
         {
-            if (this.session.Routes.Find(id) is not { } knownRoute)
+            if (this.Session.Routes.Find(id) is not { } knownRoute)
             {
                 return ValueTask.FromResult<NavigationResult>(new NavigationResult.UnknownRoute(id));
             }
@@ -119,7 +120,7 @@ internal sealed class Navigator : INavigator
     {
         this.EnsureHasPage();
         var waiter = new ResultWaiter<TResult>();
-        var step = this.CreateStep<TViewModel, TParameters>(parameters, default) with { Key = this.session.NextKey(), Waiter = waiter };
+        var step = this.CreateStep<TViewModel, TParameters>(parameters, default) with { Key = this.Session.NextKey(), Waiter = waiter };
         try
         {
             var result = await this.GoToAsync(step, cancellationToken);
@@ -131,7 +132,7 @@ internal sealed class Navigator : INavigator
         catch
         {
             // Nobody awaits the waiter any more, so a result has to go to the result receiver.
-            this.session.RemoveWaiter(step.Key.Value);
+            this.Session.RemoveWaiter(step.Key.Value);
             throw;
         }
 
@@ -144,7 +145,7 @@ internal sealed class Navigator : INavigator
         where TResult : IValueIdentifiable<TResult>
     {
         this.EnsureCanNavigate();
-        if (this.session.DialogPresenter == null)
+        if (this.Session.DialogPresenter == null)
         {
             throw new InvalidOperationException($"Showing a dialog takes a dialog presenter, see {nameof(NavigationBuilder)}.{nameof(NavigationBuilder.WithDialogPresenter)}.");
         }
@@ -156,8 +157,8 @@ internal sealed class Navigator : INavigator
         }
 
         var waiter = new ResultWaiter<TResult>();
-        var step = this.CreateStep<TViewModel, TParameters>(parameters, default) with { Key = this.session.NextKey() };
-        var newDialog = new NavigationDialog(this.session, page, new ResultRequest(step.Key.Value, step.Id), waiter, null);
+        var step = this.CreateStep<TViewModel, TParameters>(parameters, default) with { Key = this.Session.NextKey() };
+        var newDialog = new NavigationDialog(this.Session, page, new ResultRequest(step.Key.Value, step.Id), waiter, null);
         var result = await newDialog.OpenAsync(step, cancellationToken);
         return result is NavigationResult.Navigated ? await waiter.Task : new NavigationResult<TResult>.NotShown(result);
     }
@@ -195,7 +196,7 @@ internal sealed class Navigator : INavigator
             var key = this.history[candidate].Entry.Key;
             if (this.history.Take(candidate).FirstOrDefault(x => x.Entry.ResultRequest?.EntryKey == key) is { } caller)
             {
-                completion?.EnsureFits(this.session.FindWaiter(key));
+                completion?.EnsureFits(this.Session.FindWaiter(key));
                 return this.GoToAsync(NavigationStep.ToExisting(NavigationMode.Back, caller) with { Completion = completion }, cancellationToken);
             }
         }
@@ -270,7 +271,7 @@ internal sealed class Navigator : INavigator
                 this.pending = null;
             }
 
-            await this.session.RunPresenterActionsAsync(errors);
+            await this.Session.RunPresenterActionsAsync(errors);
             errors.Throw();
             return changed!;
         }
@@ -364,9 +365,9 @@ internal sealed class Navigator : INavigator
         {
             // An update of the app may have removed the route.
             var id = snapshot.Entries[position].ParseId();
-            if (this.session.Routes.Find(id) is { } route)
+            if (this.Session.Routes.Find(id) is { } route)
             {
-                this.history.Add(new HistoryEntry(this.session, route, snapshot.Entries[position], id));
+                this.history.Add(new HistoryEntry(this.Session, route, snapshot.Entries[position], id));
             }
 
             if (position == snapshot.Index)
@@ -386,7 +387,7 @@ internal sealed class Navigator : INavigator
         try
         {
             this.SettleResults(null, errors);
-            current.Page = NavigationPage.Create(this.session, this, current, out stateError);
+            current.Page = NavigationPage.Create(this.Session, this, current, out stateError);
         }
         catch
         {
@@ -417,14 +418,14 @@ internal sealed class Navigator : INavigator
     {
         var snapshots = current.Dialogs;
         current.Dialogs = [];
-        if (this.session.DialogPresenter == null)
+        if (this.Session.DialogPresenter == null)
         {
             return;
         }
 
         foreach (var snapshot in snapshots)
         {
-            var restored = NavigationDialog.Restore(this.session, current.Page!, snapshot);
+            var restored = NavigationDialog.Restore(this.Session, current.Page!, snapshot);
             current.Page!.AddDialog(restored);
             restored.NavigatorCore.Activate(NavigationMode.Restored, errors);
             if (restored.NavigatorCore.Current == null)
@@ -433,7 +434,7 @@ internal sealed class Navigator : INavigator
             }
             else
             {
-                this.session.AddPresenterAction(restored.ShowAsync);
+                this.Session.AddPresenterAction(restored.ShowAsync);
             }
         }
     }
@@ -483,12 +484,12 @@ internal sealed class Navigator : INavigator
         {
             // Everything that can fail in the app comes first, so a failure leaves the navigator as it was.
             var state = leaving?.Page!.Capture(false);
-            target = step.Existing ?? new HistoryEntry(this.session, step.Route!, new NavigationEntry(step.Key ?? this.session.NextKey(), step.Id));
+            target = step.Existing ?? new HistoryEntry(this.Session, step.Route!, new NavigationEntry(step.Key ?? this.Session.NextKey(), step.Id));
             if (target.Page == null)
             {
                 try
                 {
-                    target.Page = NavigationPage.Create(this.session, this, target, out stateError);
+                    target.Page = NavigationPage.Create(this.Session, this, target, out stateError);
                 }
                 catch (InvalidParametersException exception)
                 {
@@ -504,7 +505,7 @@ internal sealed class Navigator : INavigator
                 if (step.Waiter != null)
                 {
                     leaving.Entry = leaving.Entry with { ResultRequest = new ResultRequest(target.Entry.Key, target.Entry.Id) };
-                    this.session.AddWaiter(target.Entry.Key, step.Waiter);
+                    this.Session.AddWaiter(target.Entry.Key, step.Waiter);
                 }
 
                 from = leaving.Entry;
@@ -515,7 +516,7 @@ internal sealed class Navigator : INavigator
             if (step.Completion != null && target.Entry.ResultRequest is { } request)
             {
                 completedRequest = request;
-                completed = this.session.RemoveWaiter(request.EntryKey);
+                completed = this.Session.RemoveWaiter(request.EntryKey);
             }
 
             this.SettleResults(removed, errors);
@@ -606,7 +607,7 @@ internal sealed class Navigator : INavigator
             }
 
             entry.Entry = entry.Entry with { ResultRequest = null };
-            this.session.RemoveWaiter(request.EntryKey)?.Cancel();
+            this.Session.RemoveWaiter(request.EntryKey)?.Cancel();
             if (target > this.index)
             {
                 var ended = removed ?? [];
@@ -630,7 +631,7 @@ internal sealed class Navigator : INavigator
         this.Cache.Remove(entry);
         if (entry.Entry.ResultRequest is { } request)
         {
-            this.session.RemoveWaiter(request.EntryKey)?.Cancel();
+            this.Session.RemoveWaiter(request.EntryKey)?.Cancel();
         }
 
         if (entry.Page is { } page)
@@ -673,7 +674,7 @@ internal sealed class Navigator : INavigator
         where TParameters : IValueIdentifiable<TParameters>
     {
         ArgumentNullException.ThrowIfNull(parameters);
-        var route = this.session.Routes.Get(typeof(TViewModel), typeof(TParameters));
+        var route = this.Session.Routes.Get(typeof(TViewModel), typeof(TParameters));
         return NavigationStep.ToNew(route.CreateId(parameters.GetId(ValueIdOptions.InvariantWithoutTypeMetadata)), route, options);
     }
 
@@ -711,7 +712,7 @@ internal sealed class Navigator : INavigator
         this.OnPropertyChanged(nameof(this.ForwardStack));
         this.OnPropertyChanged(nameof(this.CanGoBack));
         this.OnPropertyChanged(nameof(this.CanGoForward));
-        this.session.NotifyChanged();
+        this.Session.NotifyChanged();
     }
 
     private void OnPropertyChanged(string propertyName)

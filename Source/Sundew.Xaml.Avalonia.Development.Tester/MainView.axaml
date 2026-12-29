@@ -56,10 +56,12 @@
             <!-- On every head, since touch is what it is for: a window of its own where there are windows, and in
                  place of the examples where there is a single view. -->
             <Button x:Name="InteractionsButton" Grid.Column="6" Content="Interactions" VerticalAlignment="Center" Margin="4,0,4,0" Padding="8,2"/>
+            <Button x:Name="NavigationButton" Grid.Column="7" Content="Navigation" VerticalAlignment="Center" Margin="4,0,4,0" Padding="8,2"/>
             <Grid.ColumnDefinitions>
               <ColumnDefinition Width="Auto"/>
               <ColumnDefinition />
-              <ColumnDefinition Width="50"/>
+              <ColumnDefinition Width="Auto" MaxWidth="50"/>
+              <ColumnDefinition Width="Auto"/>
               <ColumnDefinition Width="Auto"/>
               <ColumnDefinition Width="Auto"/>
               <ColumnDefinition Width="Auto"/>

@@ -46,5 +46,6 @@
   <Project Path="Sundew.Xaml.Interactions.Primitives.Tests/Sundew.Xaml.Interactions.Primitives.Tests.csproj" />
   <Project Path="Sundew.Xaml.Interactions.Primitives/Sundew.Xaml.Interactions.Primitives.csproj" />
   <Project Path="Sundew.Xaml.Development.Tests/Sundew.Xaml.Wpf.Development.Tests.csproj" Id="b5cfddc3-ecfe-4de4-885a-167cf8884102" />
+  <Project Path="Sundew.Xaml.Navigation.Avalonia/Sundew.Xaml.Navigation.Avalonia.csproj" />
   <Project Path="Sundew.Xaml.Theming.Wpf/Sundew.Xaml.Theming.Wpf.csproj" />
 </Solution>

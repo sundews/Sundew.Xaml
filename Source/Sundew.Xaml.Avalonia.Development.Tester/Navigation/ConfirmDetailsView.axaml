@@ -1,0 +1,10 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:navigation="using:Sundew.Xaml.Avalonia.Development.Tester.Navigation"
+             x:Class="Sundew.Xaml.Avalonia.Development.Tester.Navigation.ConfirmDetailsView"
+             x:DataType="navigation:ConfirmDetailsViewModel">
+  <StackPanel Margin="20" Spacing="12" MinWidth="260">
+    <TextBlock Text="A dialog has a history of its own." TextWrapping="Wrap"/>
+    <Button x:Name="DetailsBack" Content="Back" Command="{Binding BackCommand}"/>
+  </StackPanel>
+</UserControl>

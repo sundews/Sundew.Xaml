@@ -6,5 +6,6 @@
   <Project Path="Sundew.Xaml.Controls.Wpf/Sundew.Xaml.Controls.Wpf.csproj" />
   <Project Path="Sundew.Xaml.Interactions.Avalonia/Sundew.Xaml.Interactions.Avalonia.csproj" />
   <Project Path="Sundew.Xaml.Interactions.Primitives/Sundew.Xaml.Interactions.Primitives.csproj" />
+  <Project Path="Sundew.Xaml.Navigation.Avalonia/Sundew.Xaml.Navigation.Avalonia.csproj" />
   <Project Path="Sundew.Xaml.Theming.Wpf/Sundew.Xaml.Theming.Wpf.csproj" />
 </Solution>

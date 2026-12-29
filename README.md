@@ -362,6 +362,58 @@ on the `http://sundew.dev/xaml` namespace, with the recognition itself in `Sunde
   `Sundew.Xaml.Avalonia.Development.Tests` drive it with simulated touch, pen, mouse and keyboard.
 * Why: [Unifying interactions across form factors](https://blog.sundew.dev/blog/Unifying%20interactions%20across%20form%20factors/).
 
+## Navigation (Avalonia):
+View model first navigation with routes, a back and a forward stack, results, dialogs and a history that is there
+again after the app was closed or killed. `Sundew.Navigation` has no UI framework in it; it holds the navigators, the
+session and a source generator. `Sundew.Xaml.Navigation.Avalonia` shows the pages, on the `http://sundew.dev/xaml`
+namespace.
+* NavigationHost - Shows the page of a navigator with a transition, which plays in reverse when going back.
+* WindowDialogPresenter - Shows dialogs in windows of their own, or in an overlay where there are no windows, as on
+  Android and iOS.
+* OverlayDialogPresenter - Shows dialogs in an overlay everywhere.
+
+```csharp
+[RouteParameters]
+public sealed partial record OrderParameters(int OrderId);
+
+[Route("order")]
+public sealed partial class OrderViewModel(OrderParameters parameters, INavigator navigator) : IRoutable<OrderParameters>
+{
+    [Persist] public string Note { get; set; } = string.Empty;
+
+    public async Task ShowNextAsync()
+        => await navigator.NavigateAsync<OrderViewModel, OrderParameters>(new OrderParameters(parameters.OrderId + 1));
+}
+
+// Pairs OrderViewModel with OrderView; or name the view: [Route("order", View = typeof(OrderView))].
+[assembly: ViewsByConvention]
+
+var session = NavigationBuilder.Create(serviceProvider)
+    .AddGeneratedRoutes()
+    .AddGeneratedViews()
+    .WithStore(new FileNavigationStore(path))
+    .WithDialogPresenter(new WindowDialogPresenter())
+    .Build();
+await session.RestoreAsync<OrdersViewModel>(); // the start page if nothing was saved
+```
+
+```xml
+<sx:NavigationHost xmlns:sx="http://sundew.dev/xaml" Navigator="{Binding Navigator}"/>
+```
+
+### Navigation notes:
+* The outermost host in a window or on a screen carries out back requests: Android's back, the back button of a
+  mouse and Alt+Left. The innermost navigator that can go back does so, a dialog with nothing to go back to closes, and
+  a request nobody can use is left to the platform.
+* The host of the outermost navigator saves the session when the app goes to the background and when the host goes off
+  the screen, as it does when its window closes. That needs a store; an error while saving is logged.
+* A page's state is captured whenever it is left, so `PageCache.Capacity` only decides how many pages are kept in
+  memory: none on Android and iOS, 10 elsewhere, and it can change while the app runs.
+* A view is a control, never a window, also when it is shown as a dialog. A dialog has a navigator of its own, so it
+  can have several pages, and one that is open when the app closes is open again after the next start.
+* Without a view of its own, a view model is shown with a data template, looked up from the host as usual.
+* The Avalonia tester's Navigation button opens a demo with all of this and the history below it as text.
+
 ## Theming (WPF):
 * ThemeManager - A theme manager with support for themes, theme modes and automatic synchronization with system theme.
 * ThemeResourceDictionary - A caching resource dictionary for managing themes.

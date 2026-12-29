@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>net8.0;net10.0;net11.0</TargetFrameworks>
+    <RootNamespace>Sundew.Xaml.Navigation</RootNamespace>
+    <IsAotCompatible>true</IsAotCompatible>
+    <Description>Shows the pages of Sundew.Navigation in an Avalonia app:
+- NavigationHost - Shows the page of a navigator with a transition, carries out back requests (Android's back, the back button of a mouse, Alt+Left) and saves the session when the app goes to the background or closes.
+- WindowDialogPresenter - Shows dialogs in windows of their own, or in an overlay where there are no windows.
+- OverlayDialogPresenter - Shows dialogs in an overlay above the page.
+    </Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Sundew.Navigation\Sundew.Navigation.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia" />
+  </ItemGroup>
+</Project>

@@ -11,6 +11,7 @@ using global::Avalonia;
 using global::Avalonia.Controls;
 using Sundew.Xaml.Development;
 using global::Avalonia.Markup.Xaml;
+using Sundew.Xaml.Avalonia.Development.Tester.Navigation;
 
 public partial class MainView : UserControl
 {
@@ -24,11 +25,17 @@ public partial class MainView : UserControl
         this.OverlayToggle = this.FindControl<CheckBox>("SubtitleOverlayToggle");
         this.FullWindowOpener = this.FindControl<Button>("FullWindowButton");
         this.PageStackOpener = this.FindControl<Button>("PageStackButton");
-        this.OpenInteractions = this.ShowInteractionsInPlace;
+        this.OpenInteractions = () => this.ShowInPlace(new InteractionsDemo());
+        this.OpenNavigation = () => this.ShowInPlace(new NavigationDemo());
         var interactionsButton = this.FindControl<Button>("InteractionsButton");
         if (interactionsButton != null)
         {
             interactionsButton.Click += (_, _) => this.OpenInteractions();
+        }
+
+        if (this.FindControl<Button>("NavigationButton") is { } navigationButton)
+        {
+            navigationButton.Click += (_, _) => this.OpenNavigation();
         }
 
         var runtimeLabel = this.FindControl<TextBlock>("RuntimeLabel");
@@ -65,6 +72,11 @@ public partial class MainView : UserControl
     internal Action OpenInteractions { get; set; }
 
     /// <summary>
+    /// Gets or sets what the navigation button does, in the same way as <see cref="OpenInteractions"/>.
+    /// </summary>
+    internal Action OpenNavigation { get; set; }
+
+    /// <summary>
     /// Gets how this head is running. NativeAOT is the one case where the runtime cannot compile code as it goes, which
     /// is what tells it apart from a JIT run of the very same build. A browser head is neither: it is called out by
     /// name rather than reported as ahead of time, which it is not.
@@ -95,16 +107,17 @@ public partial class MainView : UserControl
     }
 
     /// <summary>
-    /// Shows the interactions demo where the examples were, with a way back, for a head that has a single view.
+    /// Shows a demo where the examples were, with a way back, for a head that has a single view.
     /// </summary>
-    private void ShowInteractionsInPlace()
+    /// <param name="demo">The demo.</param>
+    private void ShowInPlace(Control demo)
     {
         var examples = this.Content;
         var back = new Button { Content = "Back", Margin = new Thickness(4), Padding = new Thickness(8, 2) };
         DockPanel.SetDock(back, Dock.Top);
         var page = new DockPanel();
         page.Children.Add(back);
-        page.Children.Add(new InteractionsDemo());
+        page.Children.Add(demo);
         back.Click += (_, _) => this.Content = examples;
         this.Content = page;
     }

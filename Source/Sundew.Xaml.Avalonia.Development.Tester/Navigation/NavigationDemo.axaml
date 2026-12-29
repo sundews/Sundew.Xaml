@@ -1,0 +1,25 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:sx="http://sundew.dev/xaml"
+             xmlns:navigation="using:Sundew.Xaml.Avalonia.Development.Tester.Navigation"
+             x:Class="Sundew.Xaml.Avalonia.Development.Tester.Navigation.NavigationDemo"
+             x:DataType="navigation:NavigationDemo">
+  <DockPanel>
+    <WrapPanel DockPanel.Dock="Top" Margin="8,4" ItemSpacing="8" LineSpacing="4">
+      <Button x:Name="GoBack" Content="◀" IsEnabled="{Binding Navigator.CanGoBack}"/>
+      <Button x:Name="GoForward" Content="▶" IsEnabled="{Binding Navigator.CanGoForward}"/>
+      <ComboBox x:Name="TransitionSelector" SelectedIndex="0">
+        <ComboBoxItem>Fade</ComboBoxItem>
+        <ComboBoxItem>Slide</ComboBoxItem>
+        <ComboBoxItem>No transition</ComboBoxItem>
+      </ComboBox>
+      <TextBlock Text="Pages kept" VerticalAlignment="Center"/>
+      <NumericUpDown x:Name="Capacity" Minimum="0" Maximum="100" FormatString="0" Value="{Binding Navigator.Cache.Capacity}"/>
+      <CheckBox x:Name="UseOverlay" Content="Dialogs in an overlay"/>
+    </WrapPanel>
+    <Border DockPanel.Dock="Bottom" BorderThickness="0,1,0,0" BorderBrush="Gray" Padding="8,4">
+      <TextBlock x:Name="History" TextWrapping="Wrap" FontSize="11" MaxLines="8"/>
+    </Border>
+    <sx:NavigationHost x:Name="Host" Navigator="{Binding Navigator}"/>
+  </DockPanel>
+</UserControl>

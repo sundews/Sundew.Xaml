@@ -38,6 +38,25 @@ public class DialogTests(int cacheCapacity)
     }
 
     [Test]
+    public async Task OwnerPage_When_AHostShowsIt_Then_ThePresenterShouldHearAboutIt()
+    {
+        await this.app.OpenOrder(1);
+        _ = this.Show(this.app);
+        var dialog = this.app.Dialogs.Open[0];
+        var changes = 0;
+        dialog.OwnerPage.HostChanged += (_, _) => changes++;
+
+        dialog.OwnerPage.Should().BeSameAs(this.app.Navigator.CurrentPage);
+        dialog.Navigator.Session.Should().BeSameAs(this.app.Session);
+        dialog.OwnerPage.Host.Should().BeNull();
+        dialog.OwnerPage.Host = this;
+        dialog.OwnerPage.Host = this;
+        dialog.OwnerPage.Host = null;
+
+        changes.Should().Be(2);
+    }
+
+    [Test]
     public async Task ShowDialogAsync_When_TheDialogHasSeveralPages_Then_TheLastOneCanGiveTheResult()
     {
         await this.app.OpenOrder(1);

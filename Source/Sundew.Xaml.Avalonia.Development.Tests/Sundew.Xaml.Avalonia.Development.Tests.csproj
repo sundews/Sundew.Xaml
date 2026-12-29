@@ -6,6 +6,7 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\Sundew.Xaml.Avalonia.Development.Tester\Sundew.Xaml.Avalonia.Development.Tester.csproj" />
+    <ProjectReference Include="..\Sundew.Navigation.Generator\Sundew.Navigation.Generator.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
   </ItemGroup>
   <!-- Drawn by Skia with a bundled font, so that what the tests measure and render is the same on every machine. -->
   <ItemGroup>

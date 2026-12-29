@@ -1,0 +1,19 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:navigation="using:Sundew.Xaml.Avalonia.Development.Tester.Navigation"
+             x:Class="Sundew.Xaml.Avalonia.Development.Tester.Navigation.ColorView"
+             x:DataType="navigation:ColorViewModel"
+             Background="{DynamicResource SystemRegionBrush}">
+  <StackPanel Margin="12" Spacing="8">
+    <TextBlock Text="Pick a color" FontSize="20"/>
+    <TextBlock Text="{Binding Current, StringFormat='Now it is {0}'}"/>
+    <ItemsControl ItemsSource="{Binding Colors}">
+      <ItemsControl.ItemTemplate>
+        <DataTemplate x:DataType="x:String">
+          <Button Classes="color" HorizontalAlignment="Stretch" Margin="0,2" Content="{Binding}"
+                  Command="{Binding $parent[ItemsControl].((navigation:ColorViewModel)DataContext).PickCommand}" CommandParameter="{Binding}"/>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+  </StackPanel>
+</UserControl>

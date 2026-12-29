@@ -1,0 +1,25 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:navigation="using:Sundew.Xaml.Avalonia.Development.Tester.Navigation"
+             x:Class="Sundew.Xaml.Avalonia.Development.Tester.Navigation.OrdersView"
+             x:DataType="navigation:OrdersViewModel"
+             Background="{DynamicResource SystemRegionBrush}">
+  <DockPanel Margin="12">
+    <StackPanel DockPanel.Dock="Top" Spacing="8" Margin="0,0,0,8">
+      <TextBlock Text="Orders" FontSize="20"/>
+      <TextBlock Text="{Binding Instance}" Opacity="0.7"/>
+      <TextBox x:Name="Filter" Text="{Binding Filter}" PlaceholderText="Filter, kept in the history"/>
+      <Button x:Name="OpenWorkspace" Content="Two navigators" Command="{Binding OpenWorkspaceCommand}"/>
+    </StackPanel>
+    <ScrollViewer>
+      <ItemsControl ItemsSource="{Binding Orders}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="x:Int32">
+            <Button Classes="order" HorizontalAlignment="Stretch" Margin="0,2" Content="{Binding StringFormat='Order {0}'}"
+                    Command="{Binding $parent[ItemsControl].((navigation:OrdersViewModel)DataContext).OpenCommand}" CommandParameter="{Binding}"/>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </ScrollViewer>
+  </DockPanel>
+</UserControl>

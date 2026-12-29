@@ -20,14 +20,13 @@ public sealed class NavigationDialog
 {
     private const string NavigatorName = "dialog";
     private readonly NavigationSession session;
-    private readonly NavigationPage owner;
     private readonly ResultWaiter? waiter;
     private bool isShown;
 
     internal NavigationDialog(NavigationSession session, NavigationPage owner, ResultRequest request, ResultWaiter? waiter, NavigatorSnapshot? saved)
     {
         this.session = session;
-        this.owner = owner;
+        this.OwnerPage = owner;
         this.Request = request;
         this.waiter = waiter;
         this.NavigatorCore = new Navigator(session, NavigatorName, session.CacheCapacity, this, saved, saved == null);
@@ -39,9 +38,14 @@ public sealed class NavigationDialog
     public INavigator Navigator => this.NavigatorCore;
 
     /// <summary>
+    /// Gets the page that opened the dialog. A presenter shows the dialog above it, see <see cref="NavigationPage.Host"/>.
+    /// </summary>
+    public NavigationPage OwnerPage { get; }
+
+    /// <summary>
     /// Gets the entry that opened the dialog.
     /// </summary>
-    public NavigationEntry Owner => this.owner.Entry;
+    public NavigationEntry Owner => this.OwnerPage.Entry;
 
     /// <summary>
     /// Gets what was opened.
@@ -73,7 +77,7 @@ public sealed class NavigationDialog
 
     internal async ValueTask<NavigationResult> OpenAsync(NavigationStep step, CancellationToken cancellationToken)
     {
-        this.owner.AddDialog(this);
+        this.OwnerPage.AddDialog(this);
         try
         {
             var result = await this.NavigatorCore.GoToAsync(step, cancellationToken);
@@ -142,7 +146,7 @@ public sealed class NavigationDialog
         }
 
         this.IsClosed = true;
-        this.owner.RemoveDialog(this);
+        this.OwnerPage.RemoveDialog(this);
         this.NavigatorCore.Deactivate(NavigationMode.Close, errors);
         errors.Run(this.NavigatorCore.Discard);
         this.session.NotifyChanged();
@@ -161,7 +165,7 @@ public sealed class NavigationDialog
             {
                 if (completion != null)
                 {
-                    completion.Deliver(this.waiter, this.Request, this.owner.ViewModel);
+                    completion.Deliver(this.waiter, this.Request, this.OwnerPage.ViewModel);
                 }
                 else
                 {
@@ -184,7 +188,7 @@ public sealed class NavigationDialog
         }
 
         this.IsClosed = true;
-        this.owner.RemoveDialog(this);
+        this.OwnerPage.RemoveDialog(this);
         this.waiter?.Cancel();
         if (this.isShown)
         {

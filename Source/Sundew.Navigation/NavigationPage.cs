@@ -39,6 +39,11 @@ public sealed class NavigationPage
     }
 
     /// <summary>
+    /// Occurs when <see cref="Host"/> has changed.
+    /// </summary>
+    public event EventHandler? HostChanged;
+
+    /// <summary>
     /// Gets the entry.
     /// </summary>
     public NavigationEntry Entry => this.entry.Entry;
@@ -52,6 +57,23 @@ public sealed class NavigationPage
     /// Gets or sets the view, which is kept in the page cache together with the view model. Set by the host.
     /// </summary>
     public object? View { get; set; }
+
+    /// <summary>
+    /// Gets or sets the control that has the page on the screen, or <c>null</c> while none has. Set by the host.
+    /// A restored page can have dialogs before it is on the screen, so a presenter waits for this.
+    /// </summary>
+    public object? Host
+    {
+        get;
+        set
+        {
+            if (field != value)
+            {
+                field = value;
+                this.HostChanged?.Invoke(this, EventArgs.Empty);
+            }
+        }
+    }
 
     /// <summary>
     /// Gets the dialogs that are open above the page, the topmost last.

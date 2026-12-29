@@ -1,0 +1,27 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:navigation="using:Sundew.Xaml.Avalonia.Development.Tester.Navigation"
+             x:Class="Sundew.Xaml.Avalonia.Development.Tester.Navigation.OrderView"
+             x:DataType="navigation:OrderViewModel"
+             Background="{DynamicResource SystemRegionBrush}">
+  <ScrollViewer>
+    <StackPanel Margin="12" Spacing="8">
+      <TextBlock x:Name="Title" Text="{Binding Title}" FontSize="20"/>
+      <TextBlock Text="{Binding Instance}" Opacity="0.7"/>
+      <TextBlock x:Name="Shown" Text="{Binding Shown}" Opacity="0.7"/>
+      <TextBox x:Name="Note" Text="{Binding Note}" PlaceholderText="A note, kept in the history"/>
+      <TextBlock Text="The chosen line belongs to a view model inside this one"/>
+      <ListBox x:Name="Lines" ItemsSource="{Binding Lines.Lines}" SelectedIndex="{Binding Lines.SelectedIndex}"/>
+      <CheckBox x:Name="Locked" Content="Refuse to be left" IsChecked="{Binding IsLocked}"/>
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <Button x:Name="PickColor" Content="Pick a color" Command="{Binding PickColorCommand}"/>
+        <TextBlock x:Name="Color" Text="{Binding Color}" VerticalAlignment="Center"/>
+      </StackPanel>
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <Button x:Name="Delete" Content="Delete" Command="{Binding DeleteCommand}"/>
+        <TextBlock x:Name="Answer" Text="{Binding Answer}" VerticalAlignment="Center"/>
+      </StackPanel>
+      <Button x:Name="Next" Content="Next order" Command="{Binding NextCommand}"/>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

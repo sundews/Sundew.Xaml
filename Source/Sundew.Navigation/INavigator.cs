@@ -32,6 +32,11 @@ public interface INavigator : INotifyPropertyChanged
     event EventHandler<NavigatedEventArgs>? Navigated;
 
     /// <summary>
+    /// Gets the session the navigator belongs to, which a host uses for back requests and to save.
+    /// </summary>
+    NavigationSession Session { get; }
+
+    /// <summary>
     /// Gets the entry that is shown.
     /// </summary>
     NavigationEntry? Current { get; }

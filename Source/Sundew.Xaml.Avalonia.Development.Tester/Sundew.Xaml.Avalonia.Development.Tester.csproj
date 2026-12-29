@@ -101,6 +101,9 @@
   <ItemGroup>
     <ProjectReference Include="..\Sundew.Xaml.Controls.Avalonia\Sundew.Xaml.Controls.Avalonia.csproj" />
     <ProjectReference Include="..\Sundew.Xaml.Interactions.Avalonia\Sundew.Xaml.Interactions.Avalonia.csproj" />
+    <ProjectReference Include="..\Sundew.Xaml.Navigation.Avalonia\Sundew.Xaml.Navigation.Avalonia.csproj" />
+    <!-- An app gets this from the Sundew.Navigation package. -->
+    <ProjectReference Include="..\Sundew.Navigation.Generator\Sundew.Navigation.Generator.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
   </ItemGroup>
 
   <ItemGroup>

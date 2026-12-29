@@ -1,0 +1,16 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:sx="http://sundew.dev/xaml"
+             xmlns:navigation="using:Sundew.Xaml.Avalonia.Development.Tester.Navigation"
+             x:Class="Sundew.Xaml.Avalonia.Development.Tester.Navigation.WorkspaceView"
+             x:DataType="navigation:WorkspaceViewModel"
+             Background="{DynamicResource SystemRegionBrush}">
+  <TabControl x:Name="Tabs" SelectedIndex="{Binding SelectedTab}">
+    <TabItem Header="First">
+      <sx:NavigationHost x:Name="FirstHost" Navigator="{Binding First}"/>
+    </TabItem>
+    <TabItem Header="Second">
+      <sx:NavigationHost x:Name="SecondHost" Navigator="{Binding Second}"/>
+    </TabItem>
+  </TabControl>
+</UserControl>
