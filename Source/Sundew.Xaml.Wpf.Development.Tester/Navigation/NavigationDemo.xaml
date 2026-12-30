@@ -1,0 +1,25 @@
+<UserControl x:Class="Sundew.Xaml.Wpf.Development.Tester.Navigation.NavigationDemo"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:sx="http://sundew.dev/xaml">
+  <DockPanel>
+    <WrapPanel DockPanel.Dock="Top" Margin="8,4">
+      <!-- The command of WPF, which the host carries out from anywhere in its window. -->
+      <Button x:Name="GoBack" Content="◀" Command="BrowseBack" Padding="8,2" Margin="0,2,8,2"/>
+      <Button x:Name="GoForward" Content="▶" IsEnabled="{Binding Navigator.CanGoForward, Mode=OneWay}" Padding="8,2" Margin="0,2,8,2"/>
+      <ComboBox x:Name="TransitionSelector" SelectedIndex="0" Margin="0,2,8,2">
+        <ComboBoxItem>Fade</ComboBoxItem>
+        <ComboBoxItem>Slide</ComboBoxItem>
+        <ComboBoxItem>No transition</ComboBoxItem>
+      </ComboBox>
+      <TextBlock Text="Pages kept" VerticalAlignment="Center" Margin="0,2,8,2"/>
+      <Slider x:Name="Capacity" Width="100" Maximum="20" IsSnapToTickEnabled="True" AutoToolTipPlacement="TopLeft" VerticalAlignment="Center"
+              Value="{Binding Navigator.Cache.Capacity}" Margin="0,2,8,2"/>
+      <CheckBox x:Name="UseOverlay" Content="Dialogs in an overlay" VerticalAlignment="Center" Margin="0,2,0,2"/>
+    </WrapPanel>
+    <Border DockPanel.Dock="Bottom" BorderThickness="0,1,0,0" BorderBrush="Gray" Padding="8,4">
+      <TextBlock x:Name="History" TextWrapping="Wrap" FontSize="11"/>
+    </Border>
+    <sx:NavigationHost x:Name="Host" Navigator="{Binding Navigator, Mode=OneTime}"/>
+  </DockPanel>
+</UserControl>

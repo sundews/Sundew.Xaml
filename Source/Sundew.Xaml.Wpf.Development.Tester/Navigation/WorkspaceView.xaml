@@ -1,0 +1,14 @@
+<UserControl x:Class="Sundew.Xaml.Wpf.Development.Tester.Navigation.WorkspaceView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:sx="http://sundew.dev/xaml"
+             Background="{DynamicResource {x:Static SystemColors.WindowBrushKey}}">
+  <TabControl x:Name="Tabs" SelectedIndex="{Binding SelectedTab}">
+    <TabItem Header="First">
+      <sx:NavigationHost x:Name="FirstHost" Navigator="{Binding First, Mode=OneTime}"/>
+    </TabItem>
+    <TabItem Header="Second">
+      <sx:NavigationHost x:Name="SecondHost" Navigator="{Binding Second, Mode=OneTime}"/>
+    </TabItem>
+  </TabControl>
+</UserControl>

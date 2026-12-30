@@ -1,0 +1,14 @@
+<UserControl x:Class="Sundew.Xaml.Wpf.Development.Tester.Navigation.ConfirmView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <StackPanel Margin="20" MinWidth="260">
+    <TextBlock x:Name="Question" Text="{Binding Question, Mode=OneTime}" FontSize="16"/>
+    <TextBlock Text="Why?" Margin="0,12,0,2"/>
+    <TextBox x:Name="Reason" Text="{Binding Reason, UpdateSourceTrigger=PropertyChanged}"/>
+    <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+      <Button x:Name="Yes" Content="_Yes" Command="{Binding YesCommand}" Padding="12,4" Margin="0,0,8,0"/>
+      <Button x:Name="No" Content="_No" Command="{Binding NoCommand}" Padding="12,4" Margin="0,0,8,0"/>
+      <Button x:Name="More" Content="_More" Command="{Binding MoreCommand}" Padding="12,4"/>
+    </StackPanel>
+  </StackPanel>
+</UserControl>

@@ -9,6 +9,14 @@
   <ItemGroup>
     <ProjectReference Include="..\Sundew.Xaml.Controls.Wpf\Sundew.Xaml.Controls.Wpf.csproj" />
     <ProjectReference Include="..\Sundew.Xaml.Theming.Wpf\Sundew.Xaml.Theming.Wpf.csproj" />
+    <ProjectReference Include="..\Sundew.Xaml.Wpf.Development.Tester\Sundew.Xaml.Wpf.Development.Tester.csproj" />
+    <ProjectReference Include="..\Sundew.Navigation.Generator\Sundew.Navigation.Generator.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- They name the views, which every tester has in a namespace of its own. -->
+    <Compile Include="..\Shared\Development\Navigation.Tests\*.cs" LinkBase="Navigation" />
+    <Using Include="Sundew.Xaml.Wpf.Development.Tester.Navigation" />
   </ItemGroup>
 
 </Project>

@@ -18,6 +18,22 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\Sundew.Xaml.Navigation.Wpf\Sundew.Xaml.Navigation.Wpf.csproj" />
+    <!-- An app gets this from the Sundew.Navigation package. -->
+    <ProjectReference Include="..\Sundew.Navigation.Generator\Sundew.Navigation.Generator.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+  <!-- The view models of the navigation demo are shared by all testers. -->
+  <ItemGroup>
+    <Compile Include="..\Shared\Development\Navigation\*.cs" LinkBase="Navigation" />
+  </ItemGroup>
+
+  <!-- The navigation demo is driven by the tests, which reach into it. -->
+  <ItemGroup>
+    <InternalsVisibleTo Include="Sundew.Xaml.Wpf.Development.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
     <!-- The startup clock, shared so that every tester measures the same span the same way. -->
     <Compile Include="..\Shared\Development\StartupClock.cs" LinkBase="Shared\Development" />
   </ItemGroup>

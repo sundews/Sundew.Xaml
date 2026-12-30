@@ -1,0 +1,17 @@
+<UserControl x:Class="Sundew.Xaml.Wpf.Development.Tester.Navigation.ColorView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="{DynamicResource {x:Static SystemColors.WindowBrushKey}}">
+  <StackPanel Margin="12">
+    <TextBlock Text="Pick a color" FontSize="20"/>
+    <TextBlock Text="{Binding Current, Mode=OneTime, StringFormat='Now it is {0}'}" Margin="0,8"/>
+    <ItemsControl ItemsSource="{Binding Colors, Mode=OneTime}">
+      <ItemsControl.ItemTemplate>
+        <DataTemplate>
+          <Button Tag="Color" Margin="0,2" Padding="8,4" Content="{Binding Mode=OneTime}"
+                  Command="{Binding DataContext.PickCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding Mode=OneTime}"/>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+  </StackPanel>
+</UserControl>

@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <!-- Sundew.Navigation starts at net8.0, so there is nothing for .NET Framework here. -->
+    <TargetFrameworks>net11.0-windows;net10.0-windows;net8.0-windows</TargetFrameworks>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>Sundew.Xaml.Navigation</RootNamespace>
+    <!-- WPF itself cannot be trimmed, but what is here stays as safe as the other hosts. -->
+    <IsAotCompatible>true</IsAotCompatible>
+    <Description>Shows the pages of Sundew.Navigation in a WPF app:
+- NavigationHost - Shows the page of a navigator with a transition, carries out back requests (Alt+Left, the back button of a mouse or keyboard, the BrowseBack command) and saves the session when its window closes or Windows ends the session of the user.
+- FadePageTransition, SlidePageTransition - How one page gives way to the next.
+- WindowDialogPresenter - Shows dialogs in modal windows of their own.
+- OverlayDialogPresenter - Shows dialogs in an overlay above the page.
+    </Description>
+  </PropertyGroup>
+  <!-- What every XAML framework needs is shared as source, so an app gets one navigation package for its framework and the core. -->
+  <ItemGroup>
+    <Compile Include="..\Shared\Navigation\*.cs" LinkBase="Shared\Navigation" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Sundew.Navigation\Sundew.Navigation.csproj" />
+  </ItemGroup>
+</Project>

@@ -362,11 +362,12 @@ on the `http://sundew.dev/xaml` namespace, with the recognition itself in `Sunde
   `Sundew.Xaml.Avalonia.Development.Tests` drive it with simulated touch, pen, mouse and keyboard.
 * Why: [Unifying interactions across form factors](https://blog.sundew.dev/blog/Unifying%20interactions%20across%20form%20factors/).
 
-## Navigation (Avalonia, WinUI and Uno):
+## Navigation (Avalonia, WinUI, Uno and WPF):
 View model first navigation with routes, a back and a forward stack, results, dialogs and a history that is there
 again after the app was closed or killed. `Sundew.Navigation` has no UI framework in it; it holds the navigators, the
-session and a source generator. `Sundew.Xaml.Navigation.Avalonia` shows the pages, on the `http://sundew.dev/xaml`
-namespace, and `Sundew.Xaml.Navigation.WinUI` does so for WinUI 3 and Uno, in `using:Sundew.Xaml.Navigation`.
+session and a source generator. `Sundew.Xaml.Navigation.Avalonia` and `Sundew.Xaml.Navigation.Wpf` show the pages, on
+the `http://sundew.dev/xaml` namespace, and `Sundew.Xaml.Navigation.WinUI` does so for WinUI 3 and Uno, in
+`using:Sundew.Xaml.Navigation`.
 * NavigationHost - Shows the page of a navigator with a transition, which plays in reverse when going back.
 * WindowDialogPresenter - Shows dialogs in windows of their own, or in an overlay where there are none, as on Android
   and iOS and, since it has no modal windows, everywhere on Uno.
@@ -413,14 +414,20 @@ await session.RestoreAsync<OrdersViewModel>(); // the start page if nothing was 
   can have several pages, and one that is open when the app closes is open again after the next start.
 * Without a view of its own, a view model is shown with a data template, looked up from the host as usual. WinUI and Uno
   have no such lookup, so there the host's `ViewTemplateSelector` chooses it.
-* WinUI and Uno: `FadePageTransition` and `SlidePageTransition` come with the package, because the transitions of WinUI
-  only work inside a `Frame` and Uno has none of them. Another one is an `IPageTransition`.
+* WinUI, Uno and WPF: `FadePageTransition` and `SlidePageTransition` come with the package, because the transitions of
+  WinUI only work inside a `Frame`, and Uno and WPF have none. Another one is an `IPageTransition`.
+* WPF: back requests are the command `NavigationCommands.BrowseBack`, so a button with that command goes back too, and
+  is disabled when there is nothing to go back to. Its Backspace key is left out, since it would leave a page by accident.
+* WPF: a dialog window only blocks the window it belongs to, and `DialogResult` cannot be set; a dialog is completed
+  through its `INavigationScope`. Escape goes to the `IsCancel` button of the page, or closes the dialog if there is none.
+* WPF: an overlay cannot cover what has a window handle of its own, such as a browser. Use `WindowDialogPresenter` there.
+* WPF: the session is also saved when the user signs out or Windows shuts down.
 * Uno with trimming or NativeAOT: an `x:Bind` with a mode also reads its path by reflection, and trimming removes the
   properties of a view model inside the one of the page. Keep them, with a `DynamicDependency` for instance, or the
   binding shows nothing. On WinUI, NativeAOT needs a class that implements `ICommand` to be `partial`.
 * Uno in a browser: the session is saved when the tab is hidden, and files only last in the local folder of
   `ApplicationData`. They are stored a moment later, so a page that is reloaded right after a change can miss it.
-* The Navigation button of the Avalonia, WinUI and Uno testers opens a demo with all of this and the history below it
+* The Navigation button of the Avalonia, WinUI, Uno and WPF testers opens a demo with all of this and the history below it
   as text.
 
 ## Theming (WPF):

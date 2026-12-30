@@ -331,6 +331,8 @@ public class AppearanceTests
 
     private static ControlTemplate GetSubtitleOverlayTemplate()
     {
+        // Pack addresses only work once there is an application.
+        WpfApplication.Initialize();
         var themes = new System.Windows.ResourceDictionary
         {
             Source = new Uri(

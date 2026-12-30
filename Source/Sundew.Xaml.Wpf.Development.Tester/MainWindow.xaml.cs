@@ -12,6 +12,7 @@ using System.Windows;
 using System.Windows.Data;
 using System.Windows.Threading;
 using Sundew.Xaml.Controls.Overlays;
+using Sundew.Xaml.Wpf.Development.Tester.Navigation;
 
 public partial class MainWindow : Window
 {
@@ -19,6 +20,7 @@ public partial class MainWindow : Window
     private DispatcherTimer? animationTimer;
     private FullWindowDemo? fullWindow;
     private PageStackDemo? pageStackDemo;
+    private Window? navigationWindow;
 
     public MainWindow()
     {
@@ -30,6 +32,8 @@ public partial class MainWindow : Window
         this.Closed += (_, _) => this.fullWindow?.Close();
         this.View.PageStackButton.Click += (_, _) => this.ShowPageStack();
         this.Closed += (_, _) => this.pageStackDemo?.Close();
+        this.View.NavigationButton.Click += (_, _) => this.ShowNavigation();
+        this.Closed += (_, _) => this.navigationWindow?.Close();
 
         // The overlay is a window of its own, always on top, so it sits over whatever else is being compared.
         // That is the point of it, and a nuisance when the border is what is being looked at, so it is off until
@@ -37,6 +41,15 @@ public partial class MainWindow : Window
         this.View.SubtitleOverlayToggle.Checked += (_, _) => this.ShowOverlay();
         this.View.SubtitleOverlayToggle.Unchecked += (_, _) => this.HideOverlay();
         this.Closed += (_, _) => this.HideOverlay();
+    }
+
+    /// <summary>
+    /// Creates the window of the navigation demo.
+    /// </summary>
+    /// <returns>The window.</returns>
+    public static Window CreateNavigationWindow()
+    {
+        return new Window { Title = "Navigation", Width = 700, Height = 860, Content = new NavigationDemo() };
     }
 
     private void ShowFullWindow()
@@ -63,6 +76,23 @@ public partial class MainWindow : Window
         this.pageStackDemo = new PageStackDemo();
         this.pageStackDemo.Closed += (_, _) => this.pageStackDemo = null;
         this.pageStackDemo.Show();
+    }
+
+    /// <summary>
+    /// Shows the navigation demo. It saves its history when its window is closed and reads it when it is made, so it is
+    /// made anew each time, as an app that is started again.
+    /// </summary>
+    private void ShowNavigation()
+    {
+        if (this.navigationWindow != null)
+        {
+            this.navigationWindow.Activate();
+            return;
+        }
+
+        this.navigationWindow = CreateNavigationWindow();
+        this.navigationWindow.Closed += (_, _) => this.navigationWindow = null;
+        this.navigationWindow.Show();
     }
 
     private void ShowOverlay()
