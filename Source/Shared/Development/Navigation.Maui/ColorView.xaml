@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:navigation="clr-namespace:Sundew.Xaml.Development.Navigation"
+             x:Class="Sundew.Xaml.Development.Navigation.ColorView"
+             x:DataType="navigation:ColorViewModel"
+             Title="Pick a color">
+  <ScrollView>
+    <VerticalStackLayout Padding="12" Spacing="8">
+      <Label Text="{Binding Current, StringFormat='Now it is {0}'}"/>
+      <VerticalStackLayout x:Name="Colors" Spacing="4" BindableLayout.ItemsSource="{Binding Colors}">
+        <BindableLayout.ItemTemplate>
+          <DataTemplate x:DataType="x:String">
+            <Button Text="{Binding}" Clicked="OnColorClicked"/>
+          </DataTemplate>
+        </BindableLayout.ItemTemplate>
+      </VerticalStackLayout>
+    </VerticalStackLayout>
+  </ScrollView>
+</ContentPage>

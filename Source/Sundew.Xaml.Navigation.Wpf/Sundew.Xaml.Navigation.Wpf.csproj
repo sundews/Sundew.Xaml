@@ -16,6 +16,7 @@
   <!-- What every XAML framework needs is shared as source, so an app gets one navigation package for its framework and the core. -->
   <ItemGroup>
     <Compile Include="..\Shared\Navigation\*.cs" LinkBase="Shared\Navigation" />
+    <Using Include="Sundew.Xaml.Navigation.NavigationHost" Alias="DialogOwner" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Sundew.Navigation\Sundew.Navigation.csproj" />

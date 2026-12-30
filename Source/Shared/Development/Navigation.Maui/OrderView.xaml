@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:navigation="clr-namespace:Sundew.Xaml.Development.Navigation"
+             x:Class="Sundew.Xaml.Development.Navigation.OrderView"
+             x:DataType="navigation:OrderViewModel"
+             Page.Title="{Binding Title}">
+  <ScrollView>
+    <VerticalStackLayout Padding="12" Spacing="8">
+      <Label x:Name="Title" Text="{Binding Title}" FontSize="20"/>
+      <Label Text="{Binding Instance}" Opacity="0.7"/>
+      <Label x:Name="Shown" Text="{Binding Shown}" Opacity="0.7"/>
+      <Entry x:Name="Note" Text="{Binding Note}" Placeholder="A note, kept in the history"/>
+      <Label Text="The chosen line belongs to a view model inside this one"/>
+      <Picker x:Name="Lines" ItemsSource="{Binding Lines.Lines}" SelectedIndex="{Binding Lines.SelectedIndex}"/>
+      <HorizontalStackLayout Spacing="8">
+        <CheckBox x:Name="Locked" IsChecked="{Binding IsLocked}"/>
+        <Label Text="Refuse to be left" VerticalOptions="Center"/>
+      </HorizontalStackLayout>
+      <HorizontalStackLayout Spacing="8">
+        <Button x:Name="PickColor" Text="Pick a color" Command="{Binding PickColorCommand}"/>
+        <Label x:Name="Color" Text="{Binding Color}" VerticalOptions="Center"/>
+      </HorizontalStackLayout>
+      <HorizontalStackLayout Spacing="8">
+        <Button x:Name="Delete" Text="Delete" Command="{Binding DeleteCommand}"/>
+        <Label x:Name="Answer" Text="{Binding Answer}" VerticalOptions="Center"/>
+      </HorizontalStackLayout>
+      <Button x:Name="Next" Text="Next order" Command="{Binding NextCommand}"/>
+    </VerticalStackLayout>
+  </ScrollView>
+</ContentView>

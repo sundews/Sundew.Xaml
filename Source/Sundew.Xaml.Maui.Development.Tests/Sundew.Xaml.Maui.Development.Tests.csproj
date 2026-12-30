@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <!-- The host in real windows. Android and iOS are tried with the tester. -->
+    <TargetFramework>net11.0-windows10.0.19041.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <UseMaui>true</UseMaui>
+    <SingleProject>true</SingleProject>
+    <RootNamespace>Sundew.Xaml.Maui.Development.Tests</RootNamespace>
+    <IsPackable>false</IsPackable>
+    <MauiXamlInflator>SourceGen</MauiXamlInflator>
+    <ApplicationId>dev.sundew.xaml.mauitests</ApplicationId>
+    <ApplicationTitle>Sundew.Xaml MAUI Tests</ApplicationTitle>
+    <TargetPlatformMinVersion>10.0.17763.0</TargetPlatformMinVersion>
+    <SupportedOSPlatformVersion>10.0.17763.0</SupportedOSPlatformVersion>
+    <WindowsPackageType>None</WindowsPackageType>
+    <!-- TUnit has the entry point. The app is started by the first test that needs it. -->
+    <DefineConstants>$(DefineConstants);DISABLE_XAML_GENERATED_MAIN;SUNDEW_WINUI</DefineConstants>
+    <!-- One of the view models has no view on purpose. -->
+    <NoWarn>$(NoWarn);SNV0013</NoWarn>
+    <EmbedUntrackedSources>false</EmbedUntrackedSources>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedFiles Remove="@(EmbeddedFiles)" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Sundew.Xaml.Navigation.Maui\Sundew.Xaml.Navigation.Maui.csproj" />
+    <ProjectReference Include="..\Sundew.Navigation.Generator\Sundew.Navigation.Generator.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="..\Sundew.Xaml.WinUI.Development.Tests\Input.cs" Link="Input.cs" />
+    <Using Include="Sundew.Xaml.Maui.Development.Tests.UI" Alias="UI" />
+    <Compile Include="..\Shared\Development\Navigation\*.cs" Exclude="..\Shared\Development\Navigation\DemoDialogPresenter.cs" LinkBase="Navigation" />
+    <Compile Include="..\Shared\Development\Navigation.Tests\*.cs" LinkBase="Navigation" />
+    <Compile Include="..\Shared\Development\Navigation.Maui\*.cs" LinkBase="Navigation" />
+    <MauiXaml Include="..\Shared\Development\Navigation.Maui\*.xaml" Link="Navigation\%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

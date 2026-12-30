@@ -21,6 +21,7 @@
   <!-- What every XAML framework needs is shared as source, so an app gets one navigation package for its framework and the core. -->
   <ItemGroup>
     <Compile Include="..\Shared\Navigation\*.cs" LinkBase="Shared\Navigation" />
+    <Using Include="Sundew.Xaml.Navigation.NavigationHost" Alias="DialogOwner" />
   </ItemGroup>
 
   <!-- A window that is modal and belongs to another one is something Uno does not have. -->

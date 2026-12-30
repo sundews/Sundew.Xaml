@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:sx="http://sundew.dev/xaml"
+             xmlns:navigation="clr-namespace:Sundew.Xaml.Development.Navigation"
+             x:Class="Sundew.Xaml.Development.Navigation.WorkspaceView"
+             x:DataType="navigation:WorkspaceViewModel"
+             Page.Title="Two navigators">
+  <Grid RowDefinitions="Auto,*" ColumnDefinitions="*,*">
+    <Button x:Name="FirstTab" Text="First" Margin="4"/>
+    <Button x:Name="SecondTab" Grid.Column="1" Text="Second" Margin="4"/>
+    <sx:NavigationHost x:Name="FirstHost" Grid.Row="1" Grid.ColumnSpan="2" Navigator="{Binding First}"/>
+    <sx:NavigationHost x:Name="SecondHost" Grid.Row="1" Grid.ColumnSpan="2" Navigator="{Binding Second}" IsVisible="False"/>
+  </Grid>
+</ContentView>

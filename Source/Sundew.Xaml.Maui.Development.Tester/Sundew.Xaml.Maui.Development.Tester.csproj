@@ -89,11 +89,20 @@
 
 	<ItemGroup>
 		<ProjectReference Include="..\Sundew.Xaml.Controls.Maui\Sundew.Xaml.Controls.Maui.csproj" />
+		<ProjectReference Include="..\Sundew.Xaml.Navigation.Maui\Sundew.Xaml.Navigation.Maui.csproj" />
+		<ProjectReference Include="..\Sundew.Navigation.Generator\Sundew.Navigation.Generator.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
 	</ItemGroup>
 
   <ItemGroup>
     <!-- The startup clock, shared so that every tester measures the same span the same way. -->
     <Compile Include="..\Shared\Development\StartupClock.cs" LinkBase="Shared\Development" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The navigation demo. Its view models are those of the other testers. MAUI has no dialog windows, so there is nothing to switch between. -->
+    <Compile Include="..\Shared\Development\Navigation\*.cs" Exclude="..\Shared\Development\Navigation\DemoDialogPresenter.cs" LinkBase="Navigation" />
+    <Compile Include="..\Shared\Development\Navigation.Maui\*.cs" LinkBase="Navigation" />
+    <MauiXaml Include="..\Shared\Development\Navigation.Maui\*.xaml" Link="Navigation\%(Filename)%(Extension)" />
   </ItemGroup>
 
 

@@ -36,7 +36,7 @@
   <Grid RowDefinitions="Auto,*" BackgroundColor="#FFBC93F7">
     <!-- Android draws edge to edge, and reserves the top of the screen for its own gestures, so the slider is
          pushed clear of both there. -->
-    <Grid ColumnDefinitions="Auto,*,50" ColumnSpacing="8">
+    <Grid ColumnDefinitions="Auto,*,50,Auto" ColumnSpacing="8">
       <Grid.Padding>
         <OnPlatform x:TypeArguments="Thickness" Default="8,4,8,4">
           <On Platform="Android" Value="8,48,8,4" />
@@ -50,6 +50,8 @@
       </HorizontalStackLayout>
       <Slider Grid.Column="1" x:Name="ZoomSlider" Minimum="0.5" Maximum="4" Value="1" />
       <Label x:Name="ZoomValue" Grid.Column="2" VerticalOptions="Center" Text="1.00" />
+      <!-- The navigation demo, which is an app of its own with a history that is there again the next time. -->
+      <Button x:Name="NavigationButton" Grid.Column="3" Text="Navigation" Padding="8,2" />
     </Grid>
 
     <!-- The zoom scales the sheet itself in the code behind, so that every border is laid out larger and

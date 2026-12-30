@@ -362,15 +362,16 @@ on the `http://sundew.dev/xaml` namespace, with the recognition itself in `Sunde
   `Sundew.Xaml.Avalonia.Development.Tests` drive it with simulated touch, pen, mouse and keyboard.
 * Why: [Unifying interactions across form factors](https://blog.sundew.dev/blog/Unifying%20interactions%20across%20form%20factors/).
 
-## Navigation (Avalonia, WinUI, Uno and WPF):
+## Navigation (Avalonia, WinUI, Uno, WPF and MAUI):
 View model first navigation with routes, a back and a forward stack, results, dialogs and a history that is there
 again after the app was closed or killed. `Sundew.Navigation` has no UI framework in it; it holds the navigators, the
 session and a source generator. `Sundew.Xaml.Navigation.Avalonia` and `Sundew.Xaml.Navigation.Wpf` show the pages, on
 the `http://sundew.dev/xaml` namespace, and `Sundew.Xaml.Navigation.WinUI` does so for WinUI 3 and Uno, in
-`using:Sundew.Xaml.Navigation`.
+`using:Sundew.Xaml.Navigation`. `Sundew.Xaml.Navigation.Maui` is for MAUI, on the `http://sundew.dev/xaml` namespace.
 * NavigationHost - Shows the page of a navigator with a transition, which plays in reverse when going back.
+* NavigationHostPage - MAUI only: a `NavigationPage` whose stack follows the navigator, for the outermost navigator.
 * WindowDialogPresenter - Shows dialogs in windows of their own, or in an overlay where there are none, as on Android
-  and iOS and, since it has no modal windows, everywhere on Uno.
+  and iOS and, since it has no modal windows, everywhere on Uno. Not on MAUI, which has no modal windows either.
 * OverlayDialogPresenter - Shows dialogs in an overlay everywhere.
 
 ```csharp
@@ -402,6 +403,12 @@ await session.RestoreAsync<OrdersViewModel>(); // the start page if nothing was 
 <sx:NavigationHost xmlns:sx="http://sundew.dev/xaml" Navigator="{Binding Navigator}"/>
 ```
 
+```csharp
+// MAUI, where dialogs need the OverlayDialogPresenter:
+protected override Window CreateWindow(IActivationState? activationState)
+    => new(new NavigationHostPage { Navigator = session.Navigator });
+```
+
 ### Navigation notes:
 * The outermost host in a window or on a screen carries out back requests: Android's back, the back button of a
   mouse and Alt+Left. The innermost navigator that can go back does so, a dialog with nothing to go back to closes, and
@@ -412,8 +419,8 @@ await session.RestoreAsync<OrdersViewModel>(); // the start page if nothing was 
   memory: none on Android and iOS, 10 elsewhere, and it can change while the app runs.
 * A view is a control, never a window, also when it is shown as a dialog. A dialog has a navigator of its own, so it
   can have several pages, and one that is open when the app closes is open again after the next start.
-* Without a view of its own, a view model is shown with a data template, looked up from the host as usual. WinUI and Uno
-  have no such lookup, so there the host's `ViewTemplateSelector` chooses it.
+* Without a view of its own, a view model is shown with a data template, looked up from the host as usual. WinUI, Uno and
+  MAUI have no such lookup, so there the host's `ViewTemplateSelector` chooses it.
 * WinUI, Uno and WPF: `FadePageTransition` and `SlidePageTransition` come with the package, because the transitions of
   WinUI only work inside a `Frame`, and Uno and WPF have none. Another one is an `IPageTransition`.
 * WPF: back requests are the command `NavigationCommands.BrowseBack`, so a button with that command goes back too, and
@@ -427,8 +434,16 @@ await session.RestoreAsync<OrdersViewModel>(); // the start page if nothing was 
   binding shows nothing. On WinUI, NativeAOT needs a class that implements `ICommand` to be `partial`.
 * Uno in a browser: the session is saved when the tab is hidden, and files only last in the local folder of
   `ApplicationData`. They are stored a moment later, so a page that is reloaded right after a change can miss it.
+* MAUI: every page of the outermost navigator is a page of MAUI, so transitions, the bar, the back button and the swipe
+  back of iOS are the platform's. A view is a `ContentPage`, or any other view, which gets a page around it; set `Page.Title`
+  or `NavigationPage.HasNavigationBar` and the like on that view. `Shell` has a navigation of its own and is not used.
+* MAUI: a navigator inside a page, as in a tab, and a dialog are shown by a `NavigationHost`, whose views cannot be pages.
+* MAUI on iOS: the swipe back goes back in the outermost navigator, also when one inside the page could. A page that refuses
+  to be left goes and comes back, because iOS asks nobody. The bar's back button does the same if the view is a `ContentPage`.
+* MAUI: pages that are not kept in the cache are empty on the stack, except the one below the current page, which one sees
+  while swiping back. Two swipes in quick succession can show an empty page for a moment.
 * The Navigation button of the Avalonia, WinUI, Uno and WPF testers opens a demo with all of this and the history below it
-  as text.
+  as text. The one of the MAUI tester takes the whole window, and closes from the menu of its bar.
 
 ## Theming (WPF):
 * ThemeManager - A theme manager with support for themes, theme modes and automatic synchronization with system theme.

@@ -1,0 +1,44 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <!-- The same targets as Sundew.Xaml.Controls.Maui. -->
+    <TargetFrameworks>net10.0-android;net10.0-ios;net10.0-maccatalyst;net10.0-windows10.0.19041.0</TargetFrameworks>
+    <UseMaui>true</UseMaui>
+    <SingleProject>true</SingleProject>
+    <RootNamespace>Sundew.Xaml.Navigation</RootNamespace>
+    <IsAotCompatible>true</IsAotCompatible>
+    <Description>Shows the pages of Sundew.Navigation in a .NET MAUI app:
+- NavigationHostPage - A NavigationPage that keeps its stack in step with a navigator, so the pages, their transitions, the back button and the swipe back are those of the platform. It saves the session when the app goes to the background or closes.
+- NavigationHost - Shows the page of a navigator inside another page, for example in a tab.
+- OverlayDialogPresenter - Shows dialogs above the page.
+    </Description>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="$(TargetFramework.Contains('-windows'))">
+    <TargetPlatformMinVersion>10.0.17763.0</TargetPlatformMinVersion>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="$(TargetFramework.Contains('-android'))">
+    <SupportedOSPlatformVersion>21.0</SupportedOSPlatformVersion>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="$(TargetFramework.Contains('-ios')) Or $(TargetFramework.Contains('-maccatalyst'))">
+    <SupportedOSPlatformVersion>15.0</SupportedOSPlatformVersion>
+    <!-- The Apple builds run an intermediate compile without a PDB, which source embedding forbids. -->
+    <EmbedUntrackedSources>false</EmbedUntrackedSources>
+  </PropertyGroup>
+
+  <!-- What every XAML framework needs is shared as source, so an app gets one navigation package for its framework and the core. -->
+  <ItemGroup>
+    <Compile Include="..\Shared\Navigation\*.cs" LinkBase="Shared\Navigation" />
+    <!-- Two kinds of host can show the page a dialog belongs to. -->
+    <Using Include="Microsoft.Maui.Controls.VisualElement" Alias="DialogOwner" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Sundew.Navigation\Sundew.Navigation.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Maui.Controls" />
+  </ItemGroup>
+</Project>

@@ -51,6 +51,7 @@ public partial class MainPage : ContentPage
         // blank under the source generated XAML inflator this project uses.
         this.ZoomSlider.ValueChanged += this.OnZoomChanged;
         this.SheetScroll.SizeChanged += this.OnViewportChanged;
+        this.NavigationButton.Clicked += (_, _) => (Application.Current as App)?.ShowNavigation();
         this.ApplyZoom(this.ZoomSlider.Value);
     }
 

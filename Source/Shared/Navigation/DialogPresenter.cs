@@ -57,5 +57,5 @@ public abstract class DialogPresenter : IDialogPresenter
     /// <param name="dialog">The dialog.</param>
     /// <param name="owner">The host that shows the page the dialog belongs to.</param>
     /// <returns>Takes the container away when it is disposed.</returns>
-    public abstract IDisposable Open(NavigationDialog dialog, NavigationHost owner);
+    public abstract IDisposable Open(NavigationDialog dialog, DialogOwner owner);
 }

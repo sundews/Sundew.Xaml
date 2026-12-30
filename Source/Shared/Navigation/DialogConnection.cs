@@ -17,7 +17,7 @@ internal sealed class DialogConnection : IDisposable
 {
     private readonly DialogPresenter presenter;
     private readonly NavigationDialog dialog;
-    private NavigationHost? owner;
+    private DialogOwner? owner;
     private IDisposable? container;
     private bool isDisposed;
 
@@ -35,7 +35,7 @@ internal sealed class DialogConnection : IDisposable
             return;
         }
 
-        var newOwner = this.dialog.OwnerPage.Host as NavigationHost;
+        var newOwner = this.dialog.OwnerPage.Host as DialogOwner;
         if (this.owner == newOwner)
         {
             return;

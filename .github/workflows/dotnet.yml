@@ -49,7 +49,7 @@ jobs:
         dotnet-version: |
             11.x.x
             10.x.x
-    # Sundew.Xaml.Controls.Maui targets android, iOS, Mac Catalyst and Windows, so the solution does not build
+    # Sundew.Xaml.Controls.Maui and Sundew.Xaml.Navigation.Maui target android, iOS, Mac Catalyst and Windows, so the solution does not build
     # without the MAUI workloads. This is what a MAUI package costs every run.
     - name: Install MAUI workloads
       run: dotnet workload install maui
