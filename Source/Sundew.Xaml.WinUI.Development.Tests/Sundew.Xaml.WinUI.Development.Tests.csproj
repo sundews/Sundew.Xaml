@@ -1,0 +1,39 @@
+<Project Sdk="Uno.Sdk">
+  <PropertyGroup>
+    <!-- The same tests in real windows of WinUI 3 and of Uno. -->
+    <TargetFrameworks>net11.0-windows10.0.19041.0;net11.0-desktop</TargetFrameworks>
+    <OutputType>Exe</OutputType>
+    <UnoSingleProject>true</UnoSingleProject>
+    <RootNamespace>Sundew.Xaml.WinUI.Development.Tests</RootNamespace>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <ApplicationId>dev.sundew.xaml.winuitests</ApplicationId>
+    <ApplicationTitle>Sundew.Xaml WinUI Tests</ApplicationTitle>
+    <!-- TUnit has the entry point. The app is started by the first test that needs it. -->
+    <DefineConstants>$(DefineConstants);DISABLE_XAML_GENERATED_MAIN</DefineConstants>
+    <!-- One of the view models has no view on purpose. -->
+    <NoWarn>$(NoWarn);SNV0013</NoWarn>
+    <EmbedUntrackedSources>false</EmbedUntrackedSources>
+    <UnoDisableHotDesign>true</UnoDisableHotDesign>
+  </PropertyGroup>
+  <PropertyGroup Condition="$(TargetFramework.Contains('-windows'))">
+    <TargetPlatformMinVersion>10.0.17763.0</TargetPlatformMinVersion>
+    <WindowsPackageType>None</WindowsPackageType>
+    <!-- Uno.Sdk brings an older one than Directory.Packages.props asks for. -->
+    <WinAppSdkVersion>2.7.0</WinAppSdkVersion>
+    <DefineConstants>$(DefineConstants);SUNDEW_WINUI</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedFiles Remove="@(EmbeddedFiles)" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Sundew.Xaml.Navigation.WinUI\Sundew.Xaml.Navigation.WinUI.csproj" />
+    <ProjectReference Include="..\Sundew.Navigation.Generator\Sundew.Navigation.Generator.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="..\Shared\Development\Navigation\*.cs" LinkBase="Navigation" />
+    <Compile Include="..\Shared\Development\Navigation.Tests\*.cs" LinkBase="Navigation" />
+    <Compile Include="..\Shared\Development\Navigation.WinUI\*.xaml.cs" LinkBase="Navigation" />
+    <Page Include="..\Shared\Development\Navigation.WinUI\*.xaml" Link="Navigation\%(Filename)%(Extension)" SubType="Designer" Generator="MSBuild:Compile" />
+  </ItemGroup>
+</Project>

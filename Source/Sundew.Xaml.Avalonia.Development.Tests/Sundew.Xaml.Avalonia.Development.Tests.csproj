@@ -14,4 +14,9 @@
     <PackageReference Include="Avalonia.Skia" />
     <PackageReference Include="Avalonia.Fonts.Inter" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- They name the views, which every tester has in a namespace of its own. -->
+    <Compile Include="..\Shared\Development\Navigation.Tests\*.cs" LinkBase="Navigation" />
+    <Using Include="Sundew.Xaml.Avalonia.Development.Tester.Navigation" />
+  </ItemGroup>
 </Project>

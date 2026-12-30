@@ -167,7 +167,7 @@ public class NavigationHost : Control
         navigator.PropertyChanged += this.OnNavigatorPropertyChanged;
         if (navigator.Session.Navigator == navigator)
         {
-            this.sessionSaver = new SessionSaver(navigator.Session);
+            this.sessionSaver = new AppSessionSaver(navigator.Session);
         }
 
         this.Show(navigator.CurrentPage, null);

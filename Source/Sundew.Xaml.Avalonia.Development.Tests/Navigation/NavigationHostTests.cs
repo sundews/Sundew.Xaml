@@ -22,6 +22,8 @@ using AwesomeAssertions;
 using TUnit.Core;
 using Sundew.Navigation;
 using Sundew.Xaml.Avalonia.Development.Tester.Navigation;
+using Sundew.Xaml.Development.Navigation;
+using Sundew.Xaml.Development.Tests.Navigation;
 using Sundew.Xaml.Navigation;
 
 [NotInParallel]

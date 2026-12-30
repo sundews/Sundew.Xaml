@@ -154,6 +154,8 @@
   <ItemGroup>
     <!-- The startup clock, shared so that every tester measures the same span the same way. -->
     <Compile Include="..\Shared\Development\StartupClock.cs" LinkBase="Shared\Development" />
+    <!-- The view models of the navigation demo, which know nothing of the framework that shows them. -->
+    <Compile Include="..\Shared\Development\Navigation\*.cs" LinkBase="Shared\Development\Navigation" />
   </ItemGroup>
 
 </Project>

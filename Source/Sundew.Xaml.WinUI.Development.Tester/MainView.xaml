@@ -48,6 +48,7 @@
           <ColumnDefinition Width="Auto"/>
           <ColumnDefinition Width="Auto"/>
           <ColumnDefinition Width="Auto"/>
+          <ColumnDefinition Width="Auto"/>
         </Grid.ColumnDefinitions>
         <!-- Which tester this is, so that the sheet says so itself rather than only the window title. -->
         <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="4,0,12,0">
@@ -62,6 +63,8 @@
         <Button x:Name="FullWindowButton" Grid.Column="4" Content="Full window" VerticalAlignment="Center" Margin="8,0,4,0" Padding="8,2"/>
         <!-- The page stack, shown in place of this sheet, so that every head can show it, windows or not. -->
         <ToggleButton x:Name="PageStackToggle" Grid.Column="5" Content="Page stack" VerticalAlignment="Center" Margin="4,0,4,0" Padding="8,2"/>
+        <!-- Likewise the navigation demo, which is an app of its own with a history that is there again the next time. -->
+        <ToggleButton x:Name="NavigationToggle" Grid.Column="6" Content="Navigation" VerticalAlignment="Center" Margin="4,0,4,0" Padding="8,2"/>
       </Grid>
       <ScrollViewer x:Name="ExamplesView" Grid.Row="1" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"
                     HorizontalScrollMode="Auto" VerticalScrollMode="Auto" ZoomMode="Disabled">

@@ -45,4 +45,16 @@
     <Compile Include="..\Shared\Development\StartupClock.cs" LinkBase="Shared\Development" />
   </ItemGroup>
 
+  <!-- The navigation demo: its view models are shared by all testers, its views by this one and the Uno one. -->
+  <ItemGroup>
+    <ProjectReference Include="..\Sundew.Xaml.Navigation.WinUI\Sundew.Xaml.Navigation.WinUI.csproj" />
+    <!-- An app gets this from the Sundew.Navigation package. -->
+    <ProjectReference Include="..\Sundew.Navigation.Generator\Sundew.Navigation.Generator.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="..\Shared\Development\Navigation\*.cs" LinkBase="Navigation" />
+    <Compile Include="..\Shared\Development\Navigation.WinUI\*.xaml.cs" LinkBase="Navigation" />
+    <Page Include="..\Shared\Development\Navigation.WinUI\*.xaml" Link="Navigation\%(Filename)%(Extension)" SubType="Designer" Generator="MSBuild:Compile" />
+  </ItemGroup>
+
 </Project>

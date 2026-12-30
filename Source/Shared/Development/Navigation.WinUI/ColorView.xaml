@@ -1,0 +1,18 @@
+<UserControl x:Class="Sundew.Xaml.Development.Navigation.ColorView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <StackPanel Padding="12" Spacing="8" Background="{ThemeResource ApplicationPageBackgroundThemeBrush}">
+    <TextBlock Text="Pick a color" FontSize="20"/>
+    <TextBlock>
+      <Run Text="Now it is"/>
+      <Run Text="{x:Bind ViewModel.Current}"/>
+    </TextBlock>
+    <ItemsControl ItemsSource="{x:Bind ViewModel.Colors}">
+      <ItemsControl.ItemTemplate>
+        <DataTemplate x:DataType="x:String">
+          <Button Tag="Color" HorizontalAlignment="Stretch" Margin="0,2" Content="{x:Bind}" Click="OnColorClick"/>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+  </StackPanel>
+</UserControl>

@@ -1,0 +1,24 @@
+<UserControl x:Class="Sundew.Xaml.Development.Navigation.OrderView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <ScrollViewer Background="{ThemeResource ApplicationPageBackgroundThemeBrush}">
+    <StackPanel Margin="12" Spacing="8">
+      <TextBlock x:Name="Title" Text="{x:Bind ViewModel.Title}" FontSize="20"/>
+      <TextBlock Text="{x:Bind ViewModel.Instance}" Opacity="0.7"/>
+      <TextBlock x:Name="Shown" Text="{x:Bind ViewModel.Shown, Mode=OneWay}" Opacity="0.7"/>
+      <TextBox x:Name="Note" Text="{x:Bind ViewModel.Note, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="A note, kept in the history"/>
+      <TextBlock Text="The chosen line belongs to a view model inside this one" TextWrapping="Wrap"/>
+      <ListView x:Name="Lines" ItemsSource="{x:Bind ViewModel.Lines.Lines}" SelectedIndex="{x:Bind ViewModel.Lines.SelectedIndex, Mode=TwoWay}"/>
+      <CheckBox x:Name="Locked" Content="Refuse to be left" IsChecked="{x:Bind ViewModel.IsLocked, Mode=TwoWay}"/>
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <Button x:Name="PickColor" Content="Pick a color" Command="{x:Bind ViewModel.PickColorCommand}"/>
+        <TextBlock x:Name="Color" Text="{x:Bind ViewModel.Color, Mode=OneWay}" VerticalAlignment="Center"/>
+      </StackPanel>
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <Button x:Name="Delete" Content="Delete" Command="{x:Bind ViewModel.DeleteCommand}"/>
+        <TextBlock x:Name="Answer" Text="{x:Bind ViewModel.Answer, Mode=OneWay}" VerticalAlignment="Center"/>
+      </StackPanel>
+      <Button x:Name="Next" Content="Next order" Command="{x:Bind ViewModel.NextCommand}"/>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

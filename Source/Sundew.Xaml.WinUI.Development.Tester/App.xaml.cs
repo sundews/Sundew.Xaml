@@ -16,6 +16,7 @@ using Microsoft.UI;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Media;
 using Sundew.Xaml.Controls.Backends;
+using Sundew.Xaml.Development.Navigation;
 using Windows.Foundation;
 using SundewBorder = Sundew.Xaml.Controls.Border;
 
@@ -45,6 +46,11 @@ public partial class App : Application
     /// </summary>
     private const string PageStackOption = "--page-stack";
 
+    /// <summary>
+    /// Opens the navigation demo in a window of its own, for the same reason.
+    /// </summary>
+    private const string NavigationOption = "--navigation";
+
     private Window? window;
 
     public App()
@@ -64,9 +70,19 @@ public partial class App : Application
             return;
         }
 
-        this.window = Array.IndexOf(commandLine, PageStackOption) >= 0
-            ? new Window { Title = "Sundew.Xaml WinUI Tester - Page stack", Content = new PageStackDemo() }
-            : new MainWindow();
+        if (Array.IndexOf(commandLine, PageStackOption) >= 0)
+        {
+            this.window = new Window { Title = "Sundew.Xaml WinUI Tester - Page stack", Content = new PageStackDemo() };
+        }
+        else if (Array.IndexOf(commandLine, NavigationOption) >= 0)
+        {
+            this.window = new Window { Title = "Sundew.Xaml WinUI Tester - Navigation", Content = new NavigationDemo() };
+        }
+        else
+        {
+            this.window = new MainWindow();
+        }
+
         this.window.Activate();
     }
 

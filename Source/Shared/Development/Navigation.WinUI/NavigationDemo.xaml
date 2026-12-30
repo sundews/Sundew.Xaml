@@ -1,0 +1,31 @@
+<UserControl x:Class="Sundew.Xaml.Development.Navigation.NavigationDemo"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:sx="using:Sundew.Xaml.Navigation">
+  <Grid>
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition/>
+      <RowDefinition Height="Auto"/>
+    </Grid.RowDefinitions>
+    <!-- A phone is too narrow for all of it. -->
+    <ScrollViewer HorizontalScrollMode="Auto" HorizontalScrollBarVisibility="Hidden" VerticalScrollMode="Disabled" VerticalScrollBarVisibility="Disabled">
+      <StackPanel Orientation="Horizontal" Spacing="8" Margin="8,4">
+        <Button x:Name="GoBack" Content="◀" IsEnabled="{x:Bind Navigator.CanGoBack, Mode=OneWay}"/>
+        <Button x:Name="GoForward" Content="▶" IsEnabled="{x:Bind Navigator.CanGoForward, Mode=OneWay}"/>
+        <ComboBox x:Name="TransitionSelector" SelectedIndex="0">
+          <ComboBoxItem Content="Fade"/>
+          <ComboBoxItem Content="Slide"/>
+          <ComboBoxItem Content="No transition"/>
+        </ComboBox>
+        <CheckBox x:Name="UseOverlay" Content="Dialogs in an overlay"/>
+        <TextBlock Text="Pages kept" VerticalAlignment="Center"/>
+        <NumberBox x:Name="Capacity" Minimum="0" Maximum="100" SpinButtonPlacementMode="Inline"/>
+      </StackPanel>
+    </ScrollViewer>
+    <sx:NavigationHost x:Name="Host" Grid.Row="1" Navigator="{x:Bind Navigator}"/>
+    <Border Grid.Row="2" BorderThickness="0,1,0,0" BorderBrush="Gray" Padding="8,4">
+      <TextBlock x:Name="History" TextWrapping="Wrap" FontSize="11" MaxLines="8"/>
+    </Border>
+  </Grid>
+</UserControl>

@@ -14,6 +14,7 @@ using System.Threading.Tasks;
 using global::Avalonia.Animation;
 using global::Avalonia.Controls;
 using Sundew.Navigation;
+using Sundew.Xaml.Development.Navigation;
 using Sundew.Xaml.Navigation;
 
 /// <summary>

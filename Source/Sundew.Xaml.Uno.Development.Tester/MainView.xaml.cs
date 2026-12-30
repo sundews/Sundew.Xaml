@@ -10,11 +10,13 @@ namespace Sundew.Xaml.Uno.Development.Tester;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Sundew.Xaml.Development;
+using Sundew.Xaml.Development.Navigation;
 
 public partial class MainView : UserControl
 {
     private FullWindowDemo? fullWindow;
     private PageStackDemo? pageStackDemo;
+    private NavigationDemo? navigationDemo;
 
     public MainView()
     {
@@ -23,6 +25,8 @@ public partial class MainView : UserControl
         this.Loaded += this.ShowRuntime;
         this.PageStackToggle.Checked += (_, _) => this.ShowPageStack(true);
         this.PageStackToggle.Unchecked += (_, _) => this.ShowPageStack(false);
+        this.NavigationToggle.Checked += (_, _) => this.ShowNavigation(true);
+        this.NavigationToggle.Unchecked += (_, _) => this.ShowNavigation(false);
 
         // Wired here rather than in a window of the tester's own, this head having none: the app hands the view
         // straight to a window of the framework's. A head with no second window to open keeps the button away.
@@ -60,6 +64,11 @@ public partial class MainView : UserControl
     /// </summary>
     private void ShowPageStack(bool show)
     {
+        if (show)
+        {
+            this.NavigationToggle.IsChecked = false;
+        }
+
         if (show && this.pageStackDemo is null)
         {
             this.pageStackDemo = new PageStackDemo();
@@ -70,6 +79,28 @@ public partial class MainView : UserControl
         if (this.pageStackDemo is not null)
         {
             this.pageStackDemo.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
+        }
+
+        this.ExamplesView.Visibility = show ? Visibility.Collapsed : Visibility.Visible;
+    }
+
+    /// <summary>
+    /// Shows the navigation demo in place of the sheet, or the sheet again. The demo saves its history when it goes
+    /// away and reads it when it is made, so it is made anew each time, as an app that is started again.
+    /// </summary>
+    private void ShowNavigation(bool show)
+    {
+        if (show)
+        {
+            this.PageStackToggle.IsChecked = false;
+            this.navigationDemo = new NavigationDemo();
+            Grid.SetRow(this.navigationDemo, 1);
+            this.ContentGrid.Children.Add(this.navigationDemo);
+        }
+        else if (this.navigationDemo is not null)
+        {
+            this.ContentGrid.Children.Remove(this.navigationDemo);
+            this.navigationDemo = null;
         }
 
         this.ExamplesView.Visibility = show ? Visibility.Collapsed : Visibility.Visible;

@@ -23,6 +23,8 @@ using AwesomeAssertions;
 using TUnit.Core;
 using Sundew.Navigation;
 using Sundew.Xaml.Avalonia.Development.Tester.Navigation;
+using Sundew.Xaml.Development.Navigation;
+using Sundew.Xaml.Development.Tests.Navigation;
 
 /// <summary>
 /// The demo as its user sees it. Set NAVIGATION_SCREENSHOTS to a folder to get pictures of it.

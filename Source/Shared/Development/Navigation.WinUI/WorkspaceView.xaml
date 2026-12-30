@@ -1,0 +1,14 @@
+<UserControl x:Class="Sundew.Xaml.Development.Navigation.WorkspaceView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:sx="using:Sundew.Xaml.Navigation">
+  <TabView x:Name="Tabs" IsAddTabButtonVisible="False" CanReorderTabs="False" CanDragTabs="False" VerticalAlignment="Stretch" Background="{ThemeResource ApplicationPageBackgroundThemeBrush}"
+           SelectedIndex="{x:Bind ViewModel.SelectedTab, Mode=TwoWay}">
+    <TabViewItem Header="First" IsClosable="False">
+      <sx:NavigationHost x:Name="FirstHost" Navigator="{x:Bind ViewModel.First}"/>
+    </TabViewItem>
+    <TabViewItem Header="Second" IsClosable="False">
+      <sx:NavigationHost x:Name="SecondHost" Navigator="{x:Bind ViewModel.Second}"/>
+    </TabViewItem>
+  </TabView>
+</UserControl>

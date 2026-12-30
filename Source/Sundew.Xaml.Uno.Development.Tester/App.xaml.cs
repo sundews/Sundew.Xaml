@@ -14,6 +14,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Media;
 using SkiaSharp;
 using Sundew.Xaml.Controls.Backends;
+using Sundew.Xaml.Development.Navigation;
 using Windows.Foundation;
 using SundewBorder = Sundew.Xaml.Controls.Border;
 
@@ -27,6 +28,11 @@ public partial class App : Application
     /// Opens with the page stack demo rather than the sheet, so that it can be looked at on its own.
     /// </summary>
     private const string PageStackOption = "--page-stack";
+
+    /// <summary>
+    /// Opens with the navigation demo rather than the sheet, for the same reason.
+    /// </summary>
+    private const string NavigationOption = "--navigation";
 
     /// <summary>
     /// The device pixel scale a captured sheet is rounded to, stated rather than taken from the display,
@@ -60,6 +66,10 @@ public partial class App : Application
         else if (Array.IndexOf(commandLine, PageStackOption) >= 0)
         {
             this.window = new Window { Content = new PageStackDemo() };
+        }
+        else if (Array.IndexOf(commandLine, NavigationOption) >= 0)
+        {
+            this.window = new Window { Title = "Navigation", Content = new NavigationDemo() };
         }
         else
         {

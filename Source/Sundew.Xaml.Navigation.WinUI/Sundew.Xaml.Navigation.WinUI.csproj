@@ -1,0 +1,43 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <!-- The same targets as Sundew.Xaml.Controls.WinUI: the Windows ones are WinUI 3, the others are Uno, which starts at net10.0. -->
+    <TargetFrameworks>net11.0-windows10.0.19041.0;net11.0;net10.0-windows10.0.19041.0;net10.0</TargetFrameworks>
+    <RootNamespace>Sundew.Xaml.Navigation</RootNamespace>
+    <IsAotCompatible>true</IsAotCompatible>
+    <Description>Shows the pages of Sundew.Navigation in a WinUI 3 or an Uno Platform app:
+- NavigationHost - Shows the page of a navigator with a transition, carries out back requests (Android's back, the back button of a mouse, Alt+Left) and saves the session when the app goes to the background or closes.
+- FadePageTransition, SlidePageTransition - How one page gives way to the next.
+- WindowDialogPresenter - Shows dialogs in windows of their own (WinUI only), or in an overlay on Uno.
+- OverlayDialogPresenter - Shows dialogs in an overlay above the page.
+    </Description>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="$(TargetFramework.Contains('-windows'))">
+    <TargetPlatformMinVersion>10.0.17763.0</TargetPlatformMinVersion>
+    <UseWinUI>true</UseWinUI>
+    <DefineConstants>$(DefineConstants);SUNDEW_WINUI</DefineConstants>
+  </PropertyGroup>
+
+  <!-- What every XAML framework needs is shared as source, so an app gets one navigation package for its framework and the core. -->
+  <ItemGroup>
+    <Compile Include="..\Shared\Navigation\*.cs" LinkBase="Shared\Navigation" />
+  </ItemGroup>
+
+  <!-- A window that is modal and belongs to another one is something Uno does not have. -->
+  <ItemGroup Condition="!$(TargetFramework.Contains('-windows'))">
+    <Compile Remove="Internal\DialogWindow.cs" />
+    <Compile Remove="Internal\DialogWindowContent.cs" />
+    <Compile Remove="Internal\NativeWindow.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Sundew.Navigation\Sundew.Navigation.csproj" />
+  </ItemGroup>
+
+  <ItemGroup Condition="$(TargetFramework.Contains('-windows'))">
+    <PackageReference Include="Microsoft.WindowsAppSDK" />
+  </ItemGroup>
+  <ItemGroup Condition="!$(TargetFramework.Contains('-windows'))">
+    <PackageReference Include="Uno.WinUI" />
+  </ItemGroup>
+</Project>
