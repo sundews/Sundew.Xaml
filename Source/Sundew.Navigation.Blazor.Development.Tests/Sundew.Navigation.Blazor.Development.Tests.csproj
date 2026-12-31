@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <RootNamespace>Sundew.Navigation.Blazor.Development.Tests</RootNamespace>
+    <!-- The browser in the tests is not one that can fail. -->
+    <NoWarn>$(NoWarn);BL0016</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Sundew.Navigation.Blazor.Development.Tester\Sundew.Navigation.Blazor.Development.Tester.csproj" />
+    <ProjectReference Include="..\Sundew.Navigation.Generator\Sundew.Navigation.Generator.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="bunit" />
+  </ItemGroup>
+</Project>

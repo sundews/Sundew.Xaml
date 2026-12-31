@@ -57,12 +57,13 @@ public class NavigationHostTests
         await using var fixture = await NavigationFixture.Show(isInside: true);
         fixture.Host.IsAnimated = true;
 
-        await fixture.OpenOrder(1);
+        // Without waiting for the page to be loaded, since the transition can be over by then.
+        await fixture.Navigator.NavigateAsync<OrderViewModel, OrderParameters>(new OrderParameters(1));
         fixture.Views().Should().HaveCount(2);
         ((View)fixture.Host.Children[0]).InputTransparent.Should().BeTrue("a click belongs to the page that is coming");
         await UI.Until(() => fixture.Views().Count == 1);
+        await UI.Until(() => fixture.View<OrderView>().IsLoaded);
 
-        fixture.View<OrderView>().IsLoaded.Should().BeTrue();
         ((View)fixture.Host.Children[0]).Opacity.Should().Be(1);
     });
 

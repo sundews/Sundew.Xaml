@@ -1,0 +1,8 @@
+@inherits NavigationView<ConfirmViewModel>
+<h2>@this.ViewModel.Question</h2>
+<p><label>Reason <input class="reason" @bind="this.ViewModel.Reason" @bind:event="oninput" /></label></p>
+<p>
+    <button class="yes" @onclick="() => this.ViewModel.YesCommand.Execute(null)">Yes</button>
+    <button class="no" @onclick="() => this.ViewModel.NoCommand.Execute(null)">No</button>
+    <button class="more" @onclick="() => this.ViewModel.MoreCommand.Execute(null)">More</button>
+</p>

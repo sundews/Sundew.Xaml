@@ -45,6 +45,8 @@ internal sealed class NavigationSymbols
         this.Navigator = compilation.GetTypeByMetadataName("Sundew.Navigation.INavigator");
         this.ServiceProvider = compilation.GetTypeByMetadataName("System.IServiceProvider");
         this.ValueIdentifiable = compilation.GetTypeByMetadataName("Sundew.Base.Identification.IValueIdentifiable`1");
+        this.Component = compilation.GetTypeByMetadataName("Microsoft.AspNetCore.Components.IComponent");
+        this.ComponentParameter = compilation.GetTypeByMetadataName("Microsoft.AspNetCore.Components.ParameterAttribute");
         this.Parsable = compilation.GetTypeByMetadataName("System.IParsable`1");
     }
 
@@ -83,6 +85,12 @@ internal sealed class NavigationSymbols
 
     /// <summary>Gets IServiceProvider.</summary>
     public INamedTypeSymbol? ServiceProvider { get; }
+
+    /// <summary>Gets IComponent, which every Blazor component implements.</summary>
+    public INamedTypeSymbol? Component { get; }
+
+    /// <summary>Gets the ParameterAttribute of Blazor.</summary>
+    public INamedTypeSymbol? ComponentParameter { get; }
 
     private INamedTypeSymbol? ValueIdentifiable { get; }
 

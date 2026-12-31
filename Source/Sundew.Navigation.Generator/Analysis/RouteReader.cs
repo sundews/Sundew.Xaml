@@ -89,9 +89,11 @@ internal static class RouteReader
             }
         }
 
-        var view = GetNamedArgument<INamedTypeSymbol?>(attribute, "View", null) is { } viewType ? ReadView(Names.Full(type), viewType, symbols, location, report) : null;
+        var viewType = GetNamedArgument<INamedTypeSymbol?>(attribute, "View", null);
+        var view = viewType == null ? null : ReadView(Names.Full(type), viewType, symbols, location, report);
+        var unknownView = viewType is { TypeKind: TypeKind.Error } ? viewType.ToDisplayString() : null;
         return isValid
-            ? new RouteModel(name, Names.Full(type), type.Name, parametersType == null ? null : Names.Full(parametersType), defaultParameters, new EquatableArray<string>(requiredParameters), GetCaching(attribute), creation, view)
+            ? new RouteModel(name, Names.Full(type), type.Name, parametersType == null ? null : Names.Full(parametersType), defaultParameters, new EquatableArray<string>(requiredParameters), GetCaching(attribute), creation, view, unknownView)
             : null;
     }
 
@@ -117,6 +119,16 @@ internal static class RouteReader
         {
             problem = "it is not a class that can be created";
         }
+        else if (viewType.AllInterfaces.Any(x => NavigationSymbols.AreEqual(x, symbols.Component)))
+        {
+            // Blazor creates the component, so all that counts is that it takes the view model.
+            if (TakesViewModel(viewType, symbols))
+            {
+                return new ViewRegistration(viewModelType, ComponentCreation.Get(Names.Full(viewType)));
+            }
+
+            problem = $"it has no [Parameter] named {ComponentCreation.ViewModelParameter}";
+        }
         else if (ConstructorReader.Read(viewType, null, false, symbols, out problem, out _) is { } creation)
         {
             return new ViewRegistration(viewModelType, creation);
@@ -124,6 +136,19 @@ internal static class RouteReader
 
         report?.Invoke(Diagnostic.Create(Diagnostics.CannotCreateView, location, viewType.Name, problem));
         return null;
+    }
+
+    private static bool TakesViewModel(INamedTypeSymbol viewType, NavigationSymbols symbols)
+    {
+        for (var type = viewType; type != null; type = type.BaseType)
+        {
+            if (type.GetMembers(ComponentCreation.ViewModelParameter).Any(x => x is IPropertySymbol { SetMethod: not null } && NavigationSymbols.FindAttribute(x, symbols.ComponentParameter) != null))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static string? GetTypeProblem(INamedTypeSymbol type, NavigationSymbols symbols)

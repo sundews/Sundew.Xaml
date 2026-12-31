@@ -80,9 +80,17 @@ public sealed class NavigationPage
     /// </summary>
     public IReadOnlyList<NavigationDialog> Dialogs => this.dialogs.ToArray();
 
-    internal IReadOnlyList<Navigator> Navigators => this.navigators;
+    /// <summary>
+    /// Gets the nested navigators the view model has created. The ones that are shown have <see cref="INavigator.HandlesBack"/> set.
+    /// </summary>
+    public IReadOnlyList<INavigator> Navigators => this.navigators.ToArray();
 
-    internal Navigator? FirstNavigator => this.navigators.FirstOrDefault();
+    internal IReadOnlyList<Navigator> NestedNavigators => this.navigators;
+
+    /// <summary>
+    /// Gets the navigator a route goes on in: the first one that is shown, so a link does not end in a tab nobody sees.
+    /// </summary>
+    internal Navigator? RouteNavigator => this.navigators.FirstOrDefault(x => x.HandlesBack) ?? this.navigators.FirstOrDefault();
 
     internal bool IsAwaitingResult => this.navigators.Any(x => x.IsAwaitingResult);
 

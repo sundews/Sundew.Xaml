@@ -23,7 +23,7 @@ public sealed class RouteAttribute(string name) : Attribute
     public string Name { get; } = name;
 
     /// <summary>
-    /// Gets or sets the type of the view, which <c>AddGeneratedViews</c> adds. See also <see cref="ViewsByConventionAttribute"/>.
+    /// Gets or sets the type of the view, which <c>AddGeneratedViews</c> adds. A Blazor component has to take the view model as its parameter <c>ViewModel</c>. See also <see cref="ViewsByConventionAttribute"/>.
     /// </summary>
     public Type? View { get; set; }
 

@@ -362,17 +362,20 @@ on the `http://sundew.dev/xaml` namespace, with the recognition itself in `Sunde
   `Sundew.Xaml.Avalonia.Development.Tests` drive it with simulated touch, pen, mouse and keyboard.
 * Why: [Unifying interactions across form factors](https://blog.sundew.dev/blog/Unifying%20interactions%20across%20form%20factors/).
 
-## Navigation (Avalonia, WinUI, Uno, WPF and MAUI):
+## Navigation (Avalonia, WinUI, Uno, WPF, MAUI and Blazor):
 View model first navigation with routes, a back and a forward stack, results, dialogs and a history that is there
 again after the app was closed or killed. `Sundew.Navigation` has no UI framework in it; it holds the navigators, the
 session and a source generator. `Sundew.Xaml.Navigation.Avalonia` and `Sundew.Xaml.Navigation.Wpf` show the pages, on
 the `http://sundew.dev/xaml` namespace, and `Sundew.Xaml.Navigation.WinUI` does so for WinUI 3 and Uno, in
 `using:Sundew.Xaml.Navigation`. `Sundew.Xaml.Navigation.Maui` is for MAUI, on the `http://sundew.dev/xaml` namespace.
+`Sundew.Navigation.Blazor` is for Blazor, in the browser, on a server and in hybrid apps.
 * NavigationHost - Shows the page of a navigator with a transition, which plays in reverse when going back.
 * NavigationHostPage - MAUI only: a `NavigationPage` whose stack follows the navigator, for the outermost navigator.
 * WindowDialogPresenter - Shows dialogs in windows of their own, or in an overlay where there are none, as on Android
   and iOS and, since it has no modal windows, everywhere on Uno. Not on MAUI, which has no modal windows either.
-* OverlayDialogPresenter - Shows dialogs in an overlay everywhere.
+* OverlayDialogPresenter - Shows dialogs in an overlay everywhere. In Blazor the overlay is a modal `dialog` element.
+* BrowserHistory - Blazor only: keeps the address and the history of the browser in step with the navigators.
+* NavigationView, BrowserNavigationStore - Blazor only: a base class for views, and a store in the storage of the browser.
 
 ```csharp
 [RouteParameters]
@@ -409,6 +412,28 @@ protected override Window CreateWindow(IActivationState? activationState)
     => new(new NavigationHostPage { Navigator = session.Navigator });
 ```
 
+```csharp
+// Blazor. OrderView.razor starts with @inherits NavigationView<OrderViewModel>, and index.html links
+// _content/Sundew.Navigation.Blazor/navigation.css.
+builder.Services
+    .AddScoped(services => NavigationBuilder.Create(services)
+        .AddGeneratedRoutes()
+        .AddGeneratedViews()
+        .WithStore(new BrowserNavigationStore(services.GetRequiredService<IJSRuntime>()))
+        .WithDialogPresenter(new OverlayDialogPresenter())
+        .Build())
+    .AddScoped<BrowserHistory>();
+```
+
+```razor
+@* App.razor, in place of the Router *@
+@inject BrowserHistory BrowserHistory
+<NavigationHost Navigator="BrowserHistory.Session.Navigator" />
+@code {
+    protected override async Task OnInitializedAsync() => await BrowserHistory.RestoreAsync<OrdersViewModel>();
+}
+```
+
 ### Navigation notes:
 * The outermost host in a window or on a screen carries out back requests: Android's back, the back button of a
   mouse and Alt+Left. The innermost navigator that can go back does so, a dialog with nothing to go back to closes, and
@@ -442,8 +467,26 @@ protected override Window CreateWindow(IActivationState? activationState)
   to be left goes and comes back, because iOS asks nobody. The bar's back button does the same if the view is a `ContentPage`.
 * MAUI: pages that are not kept in the cache are empty on the stack, except the one below the current page, which one sees
   while swiping back. Two swipes in quick succession can show an empty page for a moment.
+* Blazor: each page is an entry of the browser with its route as the address, such as `/order?OrderId=42` or
+  `/workspace;order?OrderId=42` for a page inside a page. The buttons of the browser go back and forward in the navigators,
+  and an address that is opened, pasted or clicked is navigated along. A dialog is an entry too, so back closes it, but it is
+  not in the address. An address without a page raises `BrowserHistory.LinkFailed`; a link to one is left to the server.
+* Blazor: a page that refuses to be left also keeps the browser where it is, but nothing keeps the user from closing the
+  tab or going to another site.
+* Blazor: `BrowserHistory` takes the place of the `Router`; do not use both. In a Blazor Web App, render the component with
+  the host interactively from a page with `@page "/{*path:nonfile}"`. Prerendering shows the page of the address, and the
+  saved session follows when the browser is connected.
+* Blazor: the session is saved in the tab, or for all tabs with `BrowserStorage.Local`, after each navigation and when the
+  tab is hidden or reloaded. On a server the last save can come too late, and what was typed since the last navigation is lost.
+* Blazor: the cache keeps view models, and components are always created again. What should last belongs to the view model.
+* Blazor: `Transition` is a CSS class for the page that comes, `sundew-fade`, `sundew-slide` or your own; the page also has
+  `sundew-forward`, `sundew-back` or `sundew-replace`. The document scrolls to the top for a new page and back to where it
+  was when going back; other elements that scroll do not.
+* Blazor: `NavigationOptions` is also the name of a type of Blazor. In a component, say which with
+  `@using NavigationOptions = Sundew.Navigation.NavigationOptions`.
 * The Navigation button of the Avalonia, WinUI, Uno and WPF testers opens a demo with all of this and the history below it
   as text. The one of the MAUI tester takes the whole window, and closes from the menu of its bar.
+  The one for Blazor is an app of its own, `Sundew.Navigation.Blazor.Development.Tester`.
 
 ## Theming (WPF):
 * ThemeManager - A theme manager with support for themes, theme modes and automatic synchronization with system theme.

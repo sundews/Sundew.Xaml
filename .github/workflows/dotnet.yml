@@ -26,6 +26,7 @@ jobs:
       interactionsPrimitivesTestsPath: ./Sundew.Xaml.Interactions.Primitives.Tests/Sundew.Xaml.Interactions.Primitives.Tests.csproj
       navigationTestsPath: ./Sundew.Navigation.Tests/Sundew.Navigation.Tests.csproj
       navigationGeneratorTestsPath: ./Sundew.Navigation.Generator.Tests/Sundew.Navigation.Generator.Tests.csproj
+      navigationBlazorTestsPath: ./Sundew.Navigation.Blazor.Development.Tests/Sundew.Navigation.Blazor.Development.Tests.csproj
       avaloniaTestsPath: ./Sundew.Xaml.Avalonia.Development.Tests/Sundew.Xaml.Avalonia.Development.Tests.csproj
       versioningSolutionPath: ./Source/Sundew.Xaml.Versioning.slnx
       unoTesterPath: ./Source/Sundew.Xaml.Uno.Development.Tester
@@ -163,6 +164,12 @@ jobs:
       working-directory: ${{ env.solutionDir }}
       run: >
         dotnet test ${{ env.navigationGeneratorTestsPath }}
+        --verbosity normal --configuration ${{ steps.stage.outputs.buildConfiguration }} --no-build
+        -p:SundewUnoAllHeads=false -p:SundewAvaloniaAllHeads=false -p:SundewMauiAllHeads=false
+    - name: Test navigation Blazor
+      working-directory: ${{ env.solutionDir }}
+      run: >
+        dotnet test ${{ env.navigationBlazorTestsPath }}
         --verbosity normal --configuration ${{ steps.stage.outputs.buildConfiguration }} --no-build
         -p:SundewUnoAllHeads=false -p:SundewAvaloniaAllHeads=false -p:SundewMauiAllHeads=false
     # The interactions, driven with simulated touch, mouse and keyboard in a headless Avalonia window.

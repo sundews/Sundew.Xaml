@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk.BlazorWebAssembly">
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <!-- The whole app is trimmed, not only the libraries that say they can be, to see that nothing of the navigation is missing then. -->
+    <TrimMode>full</TrimMode>
+    <TrimmerSingleWarn>false</TrimmerSingleWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.DevServer" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Sundew.Navigation.Blazor\Sundew.Navigation.Blazor.csproj" />
+    <!-- An app gets this from the Sundew.Navigation package. -->
+    <ProjectReference Include="..\Sundew.Navigation.Generator\Sundew.Navigation.Generator.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The same view models as in the testers of the other frameworks. There is only one kind of dialog here, so nothing to choose. -->
+    <Compile Include="..\Shared\Development\Navigation\*.cs" Exclude="..\Shared\Development\Navigation\DemoDialogPresenter.cs" LinkBase="ViewModels" />
+  </ItemGroup>
+</Project>

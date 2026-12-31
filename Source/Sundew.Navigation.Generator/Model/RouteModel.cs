@@ -19,6 +19,7 @@ namespace Sundew.Navigation.Generator.Model;
 /// <param name="Caching">The name of the RouteCaching value.</param>
 /// <param name="Creation">The expression that creates the view model, or <c>null</c> if the app does that.</param>
 /// <param name="View">The view, or <c>null</c>.</param>
+/// <param name="UnknownView">The view as the route names it if there is no such type, which can still be one that Razor makes.</param>
 internal sealed record RouteModel(
     string Name,
     string ViewModel,
@@ -28,4 +29,5 @@ internal sealed record RouteModel(
     EquatableArray<string> RequiredParameters,
     string Caching,
     string? Creation,
-    ViewRegistration? View);
+    ViewRegistration? View,
+    string? UnknownView = null);

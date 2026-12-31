@@ -303,7 +303,7 @@ internal sealed class Navigator : INavigator
                 return target == default ? (null, topmost) : target;
             }
 
-            foreach (var nested in page.Navigators.Reverse())
+            foreach (var nested in page.NestedNavigators.Reverse())
             {
                 var target = nested.FindBackTarget();
                 if (target != default)
@@ -457,7 +457,7 @@ internal sealed class Navigator : INavigator
                 options = default;
             }
 
-            navigator = navigator.CurrentPage?.FirstNavigator ?? navigator;
+            navigator = navigator.CurrentPage?.RouteNavigator ?? navigator;
         }
     }
 

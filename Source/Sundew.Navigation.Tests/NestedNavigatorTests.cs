@@ -170,6 +170,20 @@ public class NestedNavigatorTests(int cacheCapacity)
     }
 
     [Test]
+    public async Task NavigateAsync_When_TheFirstNestedNavigatorIsNotShown_Then_TheRouteShouldGoOnInTheOneThatIs()
+    {
+        var tabs = await this.OpenShell();
+        var second = this.app.Page<ShellViewModel>().Scope.CreateNavigator("second");
+        tabs.HandlesBack = false;
+
+        await this.app.Navigator.NavigateAsync(IdRoute.Parse("shell>orders", CultureInfo.InvariantCulture));
+
+        second.Current!.Id.Source.Name.Should().Be("orders");
+        tabs.Current.Should().BeNull();
+        this.app.Navigator.CurrentPage!.Navigators.Should().Equal(tabs, second);
+    }
+
+    [Test]
     public async Task CreateNavigator_When_TheNameIsUsedTwice_Then_ItShouldThrow()
     {
         await this.OpenShell();

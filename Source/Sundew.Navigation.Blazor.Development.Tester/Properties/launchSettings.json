@@ -1,0 +1,11 @@
+{
+  "profiles": {
+    "Sundew.Navigation.Blazor.Development.Tester": {
+      "commandName": "Project",
+      "applicationUrl": "http://localhost:5190",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      }
+    }
+  }
+}

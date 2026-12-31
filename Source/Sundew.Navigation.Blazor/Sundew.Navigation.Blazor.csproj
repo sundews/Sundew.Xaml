@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+  <PropertyGroup>
+    <TargetFrameworks>net8.0;net10.0;net11.0</TargetFrameworks>
+    <IsAotCompatible>true</IsAotCompatible>
+    <!-- The calls to JavaScript are wrapped in small methods, and the callers know what an error means. -->
+    <NoWarn>$(NoWarn);BL0016</NoWarn>
+    <Description>Shows the pages of Sundew.Navigation in a Blazor app, in the browser, on a server or in a hybrid app:
+- NavigationHost - Shows the page of a navigator with a transition in CSS.
+- NavigationView - A base class for views, which draws itself again when its view model changes.
+- BrowserHistory - Keeps the address and the history of the browser in step with the navigators, opens links and saves the session.
+- BrowserNavigationStore - Saves the session in the storage of the browser.
+- OverlayDialogPresenter - Shows dialogs in modal dialog elements above the page.
+    </Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <SupportedPlatform Include="browser" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Components.Web" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Sundew.Navigation\Sundew.Navigation.csproj" />
+  </ItemGroup>
+</Project>

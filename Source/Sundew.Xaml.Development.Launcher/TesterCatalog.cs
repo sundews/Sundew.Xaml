@@ -39,5 +39,6 @@ public static class TesterCatalog
 
         new Tester("Uno browser", TesterKind.Browser, "Sundew.Xaml.Uno.Development.Tester", "net11.0-browserwasm"),
         new Tester("Avalonia browser", TesterKind.Browser, "Sundew.Xaml.Avalonia.Development.Tester", "net10.0-browser"),
+        new Tester("Blazor browser", TesterKind.Browser, "Sundew.Navigation.Blazor.Development.Tester", "net11.0"),
     };
 }

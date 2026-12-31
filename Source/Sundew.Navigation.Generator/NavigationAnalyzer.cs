@@ -134,7 +134,7 @@ public sealed class NavigationAnalyzer : DiagnosticAnalyzer
             .SelectMany(x => x.WithoutView)
             .Select(x => (Names.Full(x), x.Name, attributeLocation))
             .Concat(sortedRoutes.Where(x => x.Route.View == null).Select(x => (x.Route.ViewModel, x.Route.ViewModelName, x.Location)));
-        foreach (var view in ViewFinder.Find(viewModels, symbols, context.ReportDiagnostic, context.CancellationToken))
+        foreach (var view in ViewFinder.Find(viewModels, [], symbols, context.ReportDiagnostic, context.CancellationToken))
         {
             _ = view;
         }

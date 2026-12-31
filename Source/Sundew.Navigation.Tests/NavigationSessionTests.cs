@@ -12,6 +12,7 @@ using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using AwesomeAssertions;
+using Sundew.Base.Identification;
 using Sundew.Navigation.Tests.App;
 using TUnit.Core;
 
@@ -157,6 +158,34 @@ public class NavigationSessionTests
         (await app.Session.RestoreAsync<OrdersViewModel>()).Should().BeOfType<RestoreResult.Started>();
 
         NavigationApp.Describe(app.Navigator).Should().Be("[orders]");
+    }
+
+    [Test]
+    public async Task RestoreAsync_When_TheAppIsOpenedWithALink_Then_TheLinkShouldOnlyBeUsedIfNothingWasSaved()
+    {
+        var link = IdRoute.Parse("order?OrderId=5", null);
+        var first = new NavigationApp(0);
+        (await first.Session.RestoreAsync(link)).Should().BeOfType<RestoreResult.Started>();
+        await first.OpenOrders();
+        await first.Session.SaveAsync();
+
+        var second = new NavigationApp(0, first.Store);
+        var result = await second.Session.RestoreAsync(link);
+
+        NavigationApp.Describe(first.Navigator).Should().StartWith("order?OrderId=5").And.EndWith("[orders]");
+        result.Should().BeOfType<RestoreResult.Restored>();
+        second.Navigator.Current!.Id.Source.Name.Should().Be("orders");
+    }
+
+    [Test]
+    public async Task RestoreAsync_When_TheLinkIsUnknown_Then_NoPageShouldBeShown()
+    {
+        var app = new NavigationApp(0);
+
+        var result = await app.Session.RestoreAsync(IdRoute.Parse("nowhere", null));
+
+        result.Should().BeOfType<RestoreResult.Started>().Which.Result.Should().BeOfType<NavigationResult.UnknownRoute>();
+        app.Navigator.Current.Should().BeNull();
     }
 
     [Test]

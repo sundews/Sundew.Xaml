@@ -98,7 +98,7 @@ internal static class Diagnostics
     public static readonly DiagnosticDescriptor CannotCreateView = Error(
         "SNV0012",
         "View cannot be created",
-        "The view '{0}' cannot be created: {1}; change the constructor, or call NavigationBuilder.AddView instead",
+        "The view '{0}' cannot be created: {1}; change it, or call NavigationBuilder.AddView instead",
         "A constructor parameter of a view gets a service from the service provider.");
 
     /// <summary>SNV0013: the naming convention does not lead to one view.</summary>

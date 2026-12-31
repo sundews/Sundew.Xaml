@@ -1,0 +1,4 @@
+@inherits NavigationView<ConfirmDetailsViewModel>
+<h2>Details</h2>
+<p>A dialog has a navigator of its own, so it can have several pages. Escape closes it from any of them.</p>
+<p><button class="details-back" @onclick="() => this.ViewModel.BackCommand.Execute(null)">Back</button></p>

@@ -21,6 +21,7 @@
       <!-- A WinUI app builds for an architecture, never Any CPU, so the solution has to say which one. -->
       <Platform Project="x64" />
     </Project>
+    <Project Path="Sundew.Navigation.Blazor.Development.Tester/Sundew.Navigation.Blazor.Development.Tester.csproj" />
     <Project Path="Sundew.Xaml.Avalonia.Development.Tester/Sundew.Xaml.Avalonia.Development.Tester.csproj" />
     <Project Path="Sundew.Xaml.Maui.Development.Tester/Sundew.Xaml.Maui.Development.Tester.csproj" />
     <Project Path="Sundew.Xaml.Uno.Development.Tester/Sundew.Xaml.Uno.Development.Tester.csproj">
@@ -31,6 +32,8 @@
     </Project>
     <Project Path="Sundew.Xaml.Wpf.Development.Tester/Sundew.Xaml.Wpf.Development.Tester.csproj" />
   </Folder>
+  <Project Path="Sundew.Navigation.Blazor.Development.Tests/Sundew.Navigation.Blazor.Development.Tests.csproj" />
+  <Project Path="Sundew.Navigation.Blazor/Sundew.Navigation.Blazor.csproj" />
   <Project Path="Sundew.Navigation.Generator.Tests/Sundew.Navigation.Generator.Tests.csproj" />
   <Project Path="Sundew.Navigation.Generator/Sundew.Navigation.Generator.csproj" />
   <Project Path="Sundew.Navigation.Tests/Sundew.Navigation.Tests.csproj" />

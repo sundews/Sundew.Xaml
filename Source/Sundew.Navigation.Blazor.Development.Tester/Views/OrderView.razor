@@ -1,0 +1,16 @@
+@inherits NavigationView<OrderViewModel>
+<PageTitle>@this.ViewModel.Title</PageTitle>
+<h1>@this.ViewModel.Title</h1>
+<p><small>@this.ViewModel.Instance. Shown: <span class="shown">@this.ViewModel.Shown</span></small></p>
+<p><label>Note <input class="note" @bind="this.ViewModel.Note" @bind:event="oninput" /></label></p>
+<p>
+    <span class="swatch" style="background: @this.ViewModel.Color"></span> <span class="color">@this.ViewModel.Color</span>
+    <button class="pick" @onclick="() => this.ViewModel.PickColorCommand.Execute(null)">Pick a color</button>
+</p>
+<OrderLinesView ViewModel="this.ViewModel.Lines" />
+<p><label><input class="locked" type="checkbox" @bind="this.ViewModel.IsLocked" /> Do not let me leave</label></p>
+<p>
+    <button class="delete" @onclick="() => this.ViewModel.DeleteCommand.Execute(null)">Delete</button>
+    <span class="answer">@this.ViewModel.Answer</span>
+</p>
+<p><button class="next" @onclick="() => this.ViewModel.NextCommand.Execute(null)">Next order</button></p>

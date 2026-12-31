@@ -1,0 +1,70 @@
+@using System.ComponentModel
+@implements IDisposable
+@inject BrowserHistory BrowserHistory
+<header>
+    <button id="back" disabled="@(!this.Session.CanGoBack)" @onclick="async () => await this.Session.GoBackAsync()" aria-label="Back">◀</button>
+    <button id="forward" disabled="@(!this.Navigator.CanGoForward)" @onclick="async () => await this.Navigator.GoForwardAsync()" aria-label="Forward">▶</button>
+    <select id="transition" @bind="this.transition" aria-label="Transition">
+        <option value="sundew-fade">Fade</option>
+        <option value="sundew-slide">Slide</option>
+        <option value="">No transition</option>
+    </select>
+    <label>Pages kept <input id="capacity" type="range" max="20" @bind="this.Navigator.Cache.Capacity" /> @this.Navigator.Cache.Capacity</label>
+</header>
+<nav>
+    <a href="">Start</a>
+    <a href="order?OrderId=1007">Order 1007</a>
+    <a href="workspace;order?OrderId=1008">Order 1008 in the workspace</a>
+    <a href="order?OrderId=many">A wrong link</a>
+    <a href="files/readme.txt">A file</a>
+</nav>
+@if (this.failedLink != null)
+{
+    <p id="failed" role="alert">Nothing is at @this.failedLink. <button @onclick="() => this.failedLink = null">OK</button></p>
+}
+<main>
+    <NavigationHost Navigator="this.Navigator" Transition="@(this.transition.Length == 0 ? null : this.transition)" />
+</main>
+<footer>
+    <pre id="history">@this.GetHistory()</pre>
+</footer>
+
+@code {
+    private string transition = "sundew-fade";
+    private string? failedLink;
+
+    private NavigationSession Session => this.BrowserHistory.Session;
+
+    private INavigator Navigator => this.Session.Navigator;
+
+    public void Dispose()
+    {
+        this.Session.PropertyChanged -= this.OnSessionPropertyChanged;
+        this.BrowserHistory.LinkFailed -= this.OnLinkFailed;
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        this.Session.PropertyChanged += this.OnSessionPropertyChanged;
+        this.BrowserHistory.LinkFailed += this.OnLinkFailed;
+        await this.BrowserHistory.RestoreAsync<OrdersViewModel>();
+    }
+
+    private void OnSessionPropertyChanged(object? sender, PropertyChangedEventArgs e) => this.StateHasChanged();
+
+    private void OnLinkFailed(object? sender, LinkFailedEventArgs e)
+    {
+        this.failedLink = e.Uri;
+        this.StateHasChanged();
+    }
+
+    private string GetHistory()
+    {
+        return string.Join(
+            "\n",
+            this.Navigator.BackStack.Select(x => "  " + x.Id)
+                .Append("▶ " + this.Navigator.Current?.Id)
+                .Concat(this.Navigator.ForwardStack.Select(x => "  " + x.Id))
+                .TakeLast(8));
+    }
+}

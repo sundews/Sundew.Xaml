@@ -1,0 +1,10 @@
+<div @attributes="this.AdditionalAttributes" class="@this.CssClass">
+    @if (this.page is { } page && this.view is { } view)
+    {
+        <div class="@this.pageClass" @key="page" @ref="this.pageElement" tabindex="-1">@view</div>
+    }
+    @foreach (var dialog in this.dialogs)
+    {
+        <DialogContainer @key="dialog" Dialog="dialog" Transition="@this.Transition" ViewTemplate="this.ViewTemplate" />
+    }
+</div>

@@ -101,7 +101,7 @@ public interface INavigator : INotifyPropertyChanged
         where TParameters : IValueIdentifiable<TParameters>;
 
     /// <summary>
-    /// Navigates along a route, such as a deep link. Each id is shown by the first nested navigator of the page before it, or by the same navigator if that page has none.
+    /// Navigates along a route, such as a deep link. Each id is shown by the first nested navigator of the page before it that has <see cref="HandlesBack"/> set, or by the same navigator if that page has none.
     /// A page on the way that is already shown is kept. Nothing is navigated if one of the routes is unknown.
     /// </summary>
     /// <param name="route">The route.</param>

@@ -1,0 +1,14 @@
+@inherits NavigationView<OrdersViewModel>
+<PageTitle>Orders</PageTitle>
+<h1>Orders</h1>
+<p><small>@this.ViewModel.Instance</small></p>
+<p>
+    <input type="search" class="filter" placeholder="Filter" @bind="this.ViewModel.Filter" @bind:event="oninput" />
+    <button class="workspace" @onclick="() => this.ViewModel.OpenWorkspaceCommand.Execute(null)">Workspace</button>
+</p>
+<ul>
+    @foreach (var order in this.ViewModel.Orders)
+    {
+        <li @key="order"><button data-order="@order" @onclick="() => this.ViewModel.OpenCommand.Execute(order)">Order @order</button></li>
+    }
+</ul>

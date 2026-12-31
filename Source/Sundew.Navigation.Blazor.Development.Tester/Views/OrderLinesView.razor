@@ -1,0 +1,13 @@
+@inherits NavigationView<OrderLinesViewModel>
+<p>
+    <label>
+        Line
+        <select class="line" @bind="this.ViewModel.SelectedIndex">
+            <option value="-1"></option>
+            @for (var index = 0; index < this.ViewModel.Lines.Count; index++)
+            {
+                <option value="@index">@this.ViewModel.Lines[index]</option>
+            }
+        </select>
+    </label>
+</p>

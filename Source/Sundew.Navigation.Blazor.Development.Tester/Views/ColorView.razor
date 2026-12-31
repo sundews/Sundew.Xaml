@@ -1,0 +1,10 @@
+@inherits NavigationView<ColorViewModel>
+<PageTitle>Pick a color</PageTitle>
+<h1>Pick a color</h1>
+<p>It is @this.ViewModel.Current now.</p>
+<ul>
+    @foreach (var color in this.ViewModel.Colors)
+    {
+        <li><button data-color="@color" @onclick="() => this.ViewModel.PickCommand.Execute(color)"><span class="swatch" style="background: @color"></span> @color</button></li>
+    }
+</ul>

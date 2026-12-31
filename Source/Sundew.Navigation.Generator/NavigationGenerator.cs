@@ -7,6 +7,7 @@
 
 namespace Sundew.Navigation.Generator;
 
+using System;
 using System.Collections.Immutable;
 using System.Linq;
 using System.Text;
@@ -40,6 +41,9 @@ public sealed class NavigationGenerator : IIncrementalGenerator
     /// <summary>The tracking name of the views found by name.</summary>
     internal const string ViewStep = "Views";
 
+    /// <summary>The tracking name of the components in .razor files.</summary>
+    internal const string RazorStep = "Razor";
+
     /// <inheritdoc/>
     public void Initialize(IncrementalGeneratorInitializationContext context)
     {
@@ -63,9 +67,18 @@ public sealed class NavigationGenerator : IIncrementalGenerator
             .Select(static (x, _) => x!)
             .WithTrackingName(RouteStep)
             .Collect();
+        var razorComponents = context.AdditionalTextsProvider
+            .Where(RazorReader.IsRazor)
+            .Combine(context.AnalyzerConfigOptionsProvider)
+            .Select(static (x, cancellationToken) => RazorReader.Read(x.Left, x.Right, cancellationToken))
+            .Collect()
+            .Combine(context.AnalyzerConfigOptionsProvider.Select(static (x, _) => RazorReader.GetRootNamespace(x)))
+            .Select(static (x, _) => new EquatableArray<RazorComponent>(RazorReader.GetComponents(x.Left, x.Right)))
+            .WithTrackingName(RazorStep);
         var views = context.CompilationProvider
             .Combine(routes)
-            .Select(static (x, cancellationToken) => new EquatableArray<ViewRegistration>(ReadViews(x.Left, x.Right, cancellationToken)))
+            .Combine(razorComponents)
+            .Select(static (x, cancellationToken) => new EquatableArray<ViewRegistration>(ReadViews(x.Left.Left, x.Left.Right, x.Right.AsImmutableArray(), cancellationToken)))
             .WithTrackingName(ViewStep);
         var className = context.CompilationProvider.Select(static (x, _) => Names.Sanitize(x.AssemblyName ?? string.Empty));
         context.RegisterSourceOutput(routes.Combine(views).Combine(className), static (output, x) =>
@@ -118,9 +131,9 @@ public sealed class NavigationGenerator : IIncrementalGenerator
             : null;
     }
 
-    private static ImmutableArray<ViewRegistration> ReadViews(Compilation compilation, ImmutableArray<RouteModel> routes, CancellationToken cancellationToken)
+    private static ImmutableArray<ViewRegistration> ReadViews(Compilation compilation, ImmutableArray<RouteModel> routes, ImmutableArray<RazorComponent> razorComponents, CancellationToken cancellationToken)
     {
-        var views = routes.Select(x => x.View).OfType<ViewRegistration>().ToImmutableArray();
+        var views = routes.Select(x => x.View ?? FindRazorView(x, razorComponents)).OfType<ViewRegistration>().ToImmutableArray();
         if (NavigationSymbols.Create(compilation) is not { } symbols || !ViewFinder.IsEnabled(symbols))
         {
             return views;
@@ -129,8 +142,20 @@ public sealed class NavigationGenerator : IIncrementalGenerator
         var viewModels = ReferencedRoutes.Find(compilation, cancellationToken)
             .SelectMany(x => x.WithoutView)
             .Select(x => (Names.Full(x), x.Name, (Location?)null))
-            .Concat(routes.Where(x => x.View == null).Select(x => (x.ViewModel, x.ViewModelName, (Location?)null)));
-        return views.AddRange(ViewFinder.Find(viewModels, symbols, null, cancellationToken));
+            .Concat(routes.Where(x => x is { View: null, UnknownView: null }).Select(x => (x.ViewModel, x.ViewModelName, (Location?)null)));
+        return views.AddRange(ViewFinder.Find(viewModels, razorComponents, symbols, null, cancellationToken));
+    }
+
+    private static ViewRegistration? FindRazorView(RouteModel route, ImmutableArray<RazorComponent> razorComponents)
+    {
+        if (route.UnknownView is not { } name)
+        {
+            return null;
+        }
+
+        // The route can name the component with a part of its namespace.
+        var components = razorComponents.Where(x => ("." + x.FullName.Replace("global::", string.Empty)).EndsWith("." + name, StringComparison.Ordinal)).ToList();
+        return components.Count == 1 ? new ViewRegistration(route.ViewModel, ComponentCreation.Get(components[0].FullName)) : null;
     }
 
     private static EquatableArray<string>? ReadReferences(Compilation compilation, CancellationToken cancellationToken)

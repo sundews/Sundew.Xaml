@@ -1,0 +1,13 @@
+@inherits NavigationView<WorkspaceViewModel>
+<PageTitle>Workspace</PageTitle>
+<h1>Workspace</h1>
+<p>
+    <button class="tab-0" aria-pressed="@(this.ViewModel.SelectedTab == 0)" @onclick="() => this.ViewModel.SelectedTab = 0">First</button>
+    <button class="tab-1" aria-pressed="@(this.ViewModel.SelectedTab == 1)" @onclick="() => this.ViewModel.SelectedTab = 1">Second</button>
+</p>
+<section class="first" hidden="@(this.ViewModel.SelectedTab != 0)">
+    <NavigationHost Navigator="this.ViewModel.First" />
+</section>
+<section class="second" hidden="@(this.ViewModel.SelectedTab != 1)">
+    <NavigationHost Navigator="this.ViewModel.Second" />
+</section>

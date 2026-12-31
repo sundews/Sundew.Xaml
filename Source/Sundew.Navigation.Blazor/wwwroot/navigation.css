@@ -1,0 +1,39 @@
+/* The page that comes is animated and the one that goes is gone at once, so there is never more than one page in the document.
+   Set --sundew-navigation-duration to change how long it takes, or the Transition of the host to use other rules. */
+.sundew-navigation-page {
+    outline: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .sundew-fade {
+        animation: sundew-fade var(--sundew-navigation-duration, 125ms) ease-out;
+    }
+
+    .sundew-slide {
+        animation: sundew-slide var(--sundew-navigation-duration, 200ms) ease-out;
+    }
+
+    .sundew-slide.sundew-back {
+        animation-name: sundew-slide-back;
+    }
+}
+
+@keyframes sundew-fade {
+    from {
+        opacity: 0;
+    }
+}
+
+@keyframes sundew-slide {
+    from {
+        opacity: 0;
+        transform: translateX(3rem);
+    }
+}
+
+@keyframes sundew-slide-back {
+    from {
+        opacity: 0;
+        transform: translateX(-3rem);
+    }
+}

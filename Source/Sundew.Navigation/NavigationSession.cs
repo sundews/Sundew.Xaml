@@ -89,6 +89,18 @@ public sealed class NavigationSession : INotifyPropertyChanged, IDisposable
     }
 
     /// <summary>
+    /// Restores the saved session, or navigates along a route if there is none, such as the link the app was opened with. Call this once, when the app starts.
+    /// No page is shown if one of the routes is unknown or has parameters that cannot be read.
+    /// </summary>
+    /// <param name="route">The route.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The outcome.</returns>
+    public ValueTask<RestoreResult> RestoreAsync(IdRoute route, CancellationToken cancellationToken = default)
+    {
+        return this.RestoreAsync(() => this.navigator.NavigateAsync(route, default, cancellationToken), cancellationToken);
+    }
+
+    /// <summary>
     /// Saves the session. The state is captured before this returns, so a host can block on the returned task while the app closes.
     /// Does nothing without a store, or while no page is shown.
     /// </summary>

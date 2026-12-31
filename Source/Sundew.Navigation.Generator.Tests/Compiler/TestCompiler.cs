@@ -41,9 +41,9 @@ public static class TestCompiler
             new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary, nullableContextOptions: NullableContextOptions.Enable));
     }
 
-    public static GeneratorDriver CreateDriver()
+    public static GeneratorDriver CreateDriver(params ProjectFile[] files)
     {
-        return CSharpGeneratorDriver.Create([new NavigationGenerator().AsSourceGenerator()], parseOptions: ParseOptions, driverOptions: new GeneratorDriverOptions(IncrementalGeneratorOutputKind.None, true));
+        return CSharpGeneratorDriver.Create([new NavigationGenerator().AsSourceGenerator()], files, ParseOptions, new ProjectOptions(), driverOptions: new GeneratorDriverOptions(IncrementalGeneratorOutputKind.None, true));
     }
 
     /// <summary>
@@ -58,9 +58,9 @@ public static class TestCompiler
         return problems.Count == 0 ? output : throw new InvalidOperationException(string.Join(Environment.NewLine, problems));
     }
 
-    public static IReadOnlyDictionary<string, string> GetGeneratedFiles(Compilation compilation)
+    public static IReadOnlyDictionary<string, string> GetGeneratedFiles(Compilation compilation, params ProjectFile[] files)
     {
-        return CreateDriver().RunGenerators(compilation).GetRunResult().Results.Single().GeneratedSources.ToDictionary(x => x.HintName, x => x.SourceText.ToString());
+        return CreateDriver(files).RunGenerators(compilation).GetRunResult().Results.Single().GeneratedSources.ToDictionary(x => x.HintName, x => x.SourceText.ToString());
     }
 
     public static MemoryStream Emit(Compilation compilation)
